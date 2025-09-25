@@ -10,8 +10,8 @@ public class Client : MonoBehaviour
     private IPAddress ip; // IP address
     private Socket socket; // Link to other clients / servers
     
-    [SerializeField] private IPAddress serverIp;
-    [SerializeField] private int port;
+    [SerializeField] private string serverIp;
+    [SerializeField] private int serverPort;
     
     void Start()
     {
@@ -38,7 +38,8 @@ public class Client : MonoBehaviour
     {
         try
         {
-            IPEndPoint serverEndPoint = new IPEndPoint(serverIp, port);
+            IPAddress server = IPAddress.Parse(serverIp);
+            IPEndPoint serverEndPoint = new IPEndPoint(server, serverPort);
             socket.Connect(serverEndPoint);
             Debug.Log("Socket connected to server");
 
