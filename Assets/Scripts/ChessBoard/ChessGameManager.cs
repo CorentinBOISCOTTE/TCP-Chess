@@ -23,6 +23,11 @@ public partial class ChessGameManager : MonoBehaviour
         }
     }
     #endregion
+    
+    #region NetWorking Fields
+    private Host host = null;
+    private Client client = null;
+    #endregion
 
     [SerializeField]
     private bool isAIEnabled = true;
