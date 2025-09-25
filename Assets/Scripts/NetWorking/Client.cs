@@ -130,6 +130,8 @@ public class Client
     
     public void SendToServer(byte[] buffer)
     {
+        if (socket is not { Connected: true })
+            return;
         try
         {
             socket.Send(buffer);
@@ -142,10 +144,12 @@ public class Client
 
     public int ReceiveFromServer(byte[] buffer)
     {
+        if (socket is not { Connected: true })
+            return 0;
         try
         {
-            socket.Receive(buffer);
-            return buffer.Length;
+            int bytesRead = socket.Receive(buffer);
+            return bytesRead;
         }
         catch (SocketException ex)
         {
