@@ -78,8 +78,10 @@ public class Client : MonoBehaviour
     {
         try
         {
-            socket.Shutdown(SocketShutdown.Both);
-
+            if (socket is { Connected: true })
+            {
+                socket.Shutdown(SocketShutdown.Both);
+            }
         }
         catch (ArgumentNullException ex)
         {

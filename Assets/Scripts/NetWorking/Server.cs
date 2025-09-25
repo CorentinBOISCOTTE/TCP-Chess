@@ -45,7 +45,7 @@ public class Server : MonoBehaviour
     
     public void EndConnection()
     {
-        if (clientSocket != null)
+        if (clientSocket is { Connected: true })
         {
             clientSocket.Shutdown(SocketShutdown.Both);
             clientSocket.Close();

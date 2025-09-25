@@ -48,19 +48,6 @@ public class Host : MonoBehaviour
     {
         EndConnection();
     }
-
-    public void WaitForPlayerConnection()
-    {
-        try
-        {
-            clientSocket = socket.Accept();
-        }
-        catch (System.Exception e)
-        {
-            return;
-        }
-        Debug.Log("Accepted connection");
-    }
     
     public void EndConnection()
     {
