@@ -296,6 +296,11 @@ public partial class ChessGameManager : MonoBehaviour
             UpdateAITurn();
         else
             UpdatePlayerTurn();
+
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            //NetWorkManager.Instance
+        }
     }
     #endregion
 
