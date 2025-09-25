@@ -13,7 +13,7 @@ public class Host
 
     public Host()
     {
-        ipAddress = NetWorking.Instance.GetIPV4FromAddressList();
+        ipAddress = NetWorking.GetIPV4FromAddressList();
         
         socket = new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
         localEndPoint = new IPEndPoint(ipAddress, port);

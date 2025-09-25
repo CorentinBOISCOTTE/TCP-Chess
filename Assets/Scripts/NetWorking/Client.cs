@@ -17,7 +17,7 @@ public class Client
     
     public Client()
     {
-        ip = NetWorking.Instance.GetIPV4FromAddressList();
+        ip = NetWorking.GetIPV4FromAddressList();
         Debug.Log("IP address " + ip.ToString());
         
         socket = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp);

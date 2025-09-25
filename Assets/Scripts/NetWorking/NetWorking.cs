@@ -6,22 +6,9 @@ using System.Net;
 using System.Net.Sockets;
 using System.Runtime.Serialization.Formatters.Binary;
 
-public class NetWorking : MonoBehaviour
+public class NetWorking
 {
-    static NetWorking m_instance;
-    
-    public static NetWorking Instance 
-    {
-        get
-        {
-            if (m_instance == null)
-                m_instance = FindObjectOfType<NetWorking>();
-            return m_instance;
-        }
-    }
-    
-    
-    public IPAddress GetIPV4FromAddressList()
+    public static IPAddress GetIPV4FromAddressList()
     {
         string myHostName = Dns.GetHostName();
         
