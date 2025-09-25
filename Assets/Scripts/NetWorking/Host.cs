@@ -58,9 +58,9 @@ public class Host
         return socket.Connected;
     }
 
-    public int SendToClient(byte[] buffer)
+    public void SendToClient(byte[] buffer)
     {
-        return clientSocket.Send(buffer);
+        clientSocket.Send(buffer);
     }
 
     public int ReceiveFromClient(byte[] buffer)
