@@ -11,8 +11,9 @@ public class Host
     private IPAddress ipAddress;
     private IPEndPoint localEndPoint;
 
-    public Host()
+    public Host(int Port)
     {
+        port = Port;
         ipAddress = NetWorking.GetIPV4FromAddressList();
         
         socket = new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
@@ -26,11 +27,6 @@ public class Host
     ~Host()
     {
         EndConnection();
-    }
-
-    public void SetPort(int newPort)
-    {
-        this.port = newPort;
     }
     
     public void Update()
@@ -55,5 +51,10 @@ public class Host
         }
         
         socket.Close();
+    }
+
+    public bool IsConnected()
+    {
+        return socket.Connected;
     }
 }

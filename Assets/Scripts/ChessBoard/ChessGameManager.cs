@@ -27,6 +27,9 @@ public partial class ChessGameManager : MonoBehaviour
     #region NetWorking Fields
     private Host host = null;
     private Client client = null;
+    [SerializeField] private string ServerIP = "127.0.0.1";
+    [SerializeField] private int ServerPort = 11000;
+    [SerializeField] private bool IsHost = false;
     #endregion
 
     [SerializeField]
@@ -258,6 +261,16 @@ public partial class ChessGameManager : MonoBehaviour
 
         LoadPiecesPrefab();
 
+        if (IsHost)
+        {
+            host = new Host(ServerPort);
+        }
+        else
+        {
+            client = new Client();
+            client.ConnectToServer(ServerIP, ServerPort);
+        }
+
         boardState = new BoardState();
 
         PrepareGame();
@@ -275,6 +288,11 @@ public partial class ChessGameManager : MonoBehaviour
 
     void Update()
     {
+        if (IsHost == true && !host.IsConnected())
+        {
+            host.Update();
+        }
+        
         // human player always plays white
         if (teamTurn == EChessTeam.White)
             UpdatePlayerTurn();
