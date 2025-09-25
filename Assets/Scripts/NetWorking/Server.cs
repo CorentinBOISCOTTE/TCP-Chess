@@ -7,20 +7,17 @@ using System.Net.Sockets;
 
 public class Server : MonoBehaviour
 {
+    [SerializeField] private int port = 11000;
+    
     private Socket socket, clientSocket1, clientSocket2;
     private IPAddress ipAddress;
-    private int port = 11000;
     private IPEndPoint localEndPoint;
+    
     private bool needToConnect1, needToConnect2;
 
     public void Awake()
     {
-        //if (port is < 1024 or > 65535)
-        //    port = 6900;
-        
         ipAddress = NetWorking.Instance.GetIPV4FromAddressList();
-        //ipAddress = IPAddress.Parse("127.0.0.1");
-        //this.port = port;
         
         socket = new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
         localEndPoint = new IPEndPoint(ipAddress, port);
@@ -32,21 +29,6 @@ public class Server : MonoBehaviour
         socket.Listen(10);
         socket.Blocking = false;
     }
-    
-    /*public void Start()
-    {
-        ipAddress = NetWorking.Instance.GetIPV4FromAddressList();
-        
-        socket = new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
-        localEndPoint = new IPEndPoint(ipAddress, port);
-        
-        needToConnect1 = true;
-        needToConnect2 = false;
-        
-        socket.Bind(localEndPoint);
-        socket.Listen(10);
-        socket.Blocking = false;
-    }*/
     
     public void Update()
     {
