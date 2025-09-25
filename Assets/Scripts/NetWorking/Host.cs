@@ -22,6 +22,8 @@ public class Host
         socket.Bind(localEndPoint);
         socket.Listen(10);
         socket.Blocking = false;
+        socket.ReceiveTimeout = 100;
+        socket.SendTimeout = 100;
     }
 
     ~Host()

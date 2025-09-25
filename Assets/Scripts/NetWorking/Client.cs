@@ -21,6 +21,8 @@ public class Client
         Debug.Log("IP address " + ip.ToString());
         
         socket = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+        socket.ReceiveTimeout = 100;
+        socket.SendTimeout = 100;
     }
 
     ~Client()
@@ -61,11 +63,6 @@ public class Client
         catch (InvalidOperationException ex)
         {
             Debug.Log("Invalid operation exception : " + ex.Message);
-        }
-        finally
-        {
-            socket.Shutdown(SocketShutdown.Both);
-            socket.Close();
         }
     }
     
@@ -130,7 +127,7 @@ public class Client
     
     public void SendToServer(byte[] buffer)
     {
-        if (socket is not { Connected: true })
+        if (socket == null || !socket.Connected)
             return;
         try
         {
@@ -144,7 +141,7 @@ public class Client
 
     public int ReceiveFromServer(byte[] buffer)
     {
-        if (socket is not { Connected: true })
+        if (socket == null || !socket.Connected)
             return 0;
         try
         {
