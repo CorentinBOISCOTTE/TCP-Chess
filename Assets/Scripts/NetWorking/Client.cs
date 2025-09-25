@@ -1,9 +1,11 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 using System.Net;
 using System.Net.Sockets;
+using System.Security;
 
 public class Client : MonoBehaviour
 {
@@ -31,6 +33,7 @@ public class Client : MonoBehaviour
 
     void OnDestroy()
     {
+        ShutDown();
         DisconnectFromServer();
     }
 
@@ -41,12 +44,62 @@ public class Client : MonoBehaviour
             IPAddress server = IPAddress.Parse(serverIp);
             IPEndPoint serverEndPoint = new IPEndPoint(server, serverPort);
             socket.Connect(serverEndPoint);
-            Debug.Log("Socket connected to server");
+            Debug.Log("Socket connected to server : " + server.ToString());
 
         }
-        catch (System.Exception ex)
+        catch (ArgumentNullException ex)
         {
-            Debug.Log(ex.ToString());
+            Debug.Log("Argument null exception : " + ex.Message);
+        }
+        catch (SocketException ex)
+        {
+            Debug.Log("Socket exception : " + ex.Message);
+        }
+        catch (ObjectDisposedException ex)
+        {
+            Debug.Log("Object dispose exception : " + ex.Message);
+        }
+        catch (SecurityException ex)
+        {
+            Debug.Log("Security exception : " + ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Debug.Log("Invalid operation exception : " + ex.Message);
+        }
+        finally
+        {
+            socket.Shutdown(SocketShutdown.Both);
+            socket.Close();
+        }
+    }
+    
+    public void ShutDown()
+    {
+        try
+        {
+            socket.Shutdown(SocketShutdown.Both);
+
+        }
+        catch (ArgumentNullException ex)
+        {
+            Debug.Log("Argument null exception : " + ex.Message);
+        }
+        catch (SocketException ex)
+        {
+            Debug.Log("Socket exception : " + ex.Message);
+        }
+        catch (ObjectDisposedException ex)
+        {
+            Debug.Log("Object dispose exception : " + ex.Message);
+        }
+        catch (SecurityException ex)
+        {
+            Debug.Log("Security exception : " + ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Debug.Log("Invalid operation exception : " + ex.Message);
         }
     }
     
@@ -57,9 +110,25 @@ public class Client : MonoBehaviour
             socket.Close();
 
         }
-        catch (System.Exception ex)
+        catch (ArgumentNullException ex)
         {
-            Debug.Log(ex.ToString());
+            Debug.Log("Argument null exception : " + ex.Message);
+        }
+        catch (SocketException ex)
+        {
+            Debug.Log("Socket exception : " + ex.Message);
+        }
+        catch (ObjectDisposedException ex)
+        {
+            Debug.Log("Object dispose exception : " + ex.Message);
+        }
+        catch (SecurityException ex)
+        {
+            Debug.Log("Security exception : " + ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Debug.Log("Invalid operation exception : " + ex.Message);
         }
     }
     
@@ -75,24 +144,4 @@ public class Client : MonoBehaviour
         
         
     }
-
-    //public string ChooseIPV4FromAddressList(IPAddress[] addressList)
-    //{
-    //    foreach (IPAddress ip in addressList)
-    //    {
-    //        if (ip.AddressFamily == AddressFamily.InterNetwork)
-    //        {
-    //            return ip.ToString();
-    //        }
-    //        //string ipAddress = ip.ToString();
-    //        //Regex ipRegex = new Regex(@"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b");
-    //        //MatchCollection result = ipRegex.Matches(ipAddress);
-    //        //
-    //        //foreach (Match match in result)
-    //        //{
-    //        //    
-    //        //}
-    //    }
-    //    return "127.0.0.1";
-    //}
 }
