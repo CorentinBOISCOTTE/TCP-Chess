@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
 public class NetWorkManager : MonoBehaviour
@@ -38,6 +39,20 @@ public class NetWorkManager : MonoBehaviour
         if (IsHost == true && !host.IsConnected())
         {
             host.Update();
+        }
+    }
+
+    void SendMessage(string message)
+    {
+        byte[] msg = Encoding.ASCII.GetBytes(message);
+
+        if (!IsHost)
+        {
+            client.SendToServer(msg);
+        }
+        else
+        {
+            // TODO : ADD Host send to client
         }
     }
 }
