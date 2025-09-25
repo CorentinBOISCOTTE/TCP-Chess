@@ -21,8 +21,7 @@ public class Client
         Debug.Log("IP address " + ip.ToString());
         
         socket = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
-        socket.ReceiveTimeout = 100;
-        socket.SendTimeout = 100;
+        socket.Blocking = false;
     }
 
     ~Client()
