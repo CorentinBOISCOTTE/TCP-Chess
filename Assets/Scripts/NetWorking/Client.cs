@@ -130,11 +130,26 @@ public class Client
     
     public void SendToServer(byte[] buffer)
     {
-        socket.Send(buffer);
+        try
+        {
+            socket.Send(buffer);
+        }
+        catch (SocketException ex)
+        {
+            
+        }
     }
 
     public int ReceiveFromServer(byte[] buffer)
     {
-        return socket.Receive(buffer);
+        try
+        {
+            return socket.Receive(buffer);
+        }
+        catch (SocketException ex)
+        {
+            
+        }
+        return 0;
     }
 }

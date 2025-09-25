@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -69,8 +70,11 @@ public class NetWorkManager : MonoBehaviour
         {
             size = host.ReceiveFromClient(msg);
         }
-                  
-        string message = Encoding.ASCII.GetString(msg, 0, size);
-        Debug.Log(message);
+
+        if (size != 0)
+        {
+            string message = Encoding.ASCII.GetString(msg, 0, size);
+            Debug.Log(message);
+        }
     }
 }
