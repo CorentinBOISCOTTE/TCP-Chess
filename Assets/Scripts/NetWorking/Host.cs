@@ -58,12 +58,12 @@ public class Host
         return socket.Connected;
     }
 
-    public int SendDataToAll(byte[] buffer)
+    public int SendDataToClient(byte[] buffer)
     {
         return clientSocket.Send(buffer);
     }
 
-    public int ReceiveData(byte[] buffer)
+    public int ReceiveDataFromClient(byte[] buffer)
     {
         return clientSocket.Receive(buffer);
     }

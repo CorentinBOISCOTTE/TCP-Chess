@@ -52,7 +52,7 @@ public class NetWorkManager : MonoBehaviour
         }
         else
         {
-            // TODO : ADD Host send to client
+            host.SendDataToClient(msg);
         }
     }
 }
