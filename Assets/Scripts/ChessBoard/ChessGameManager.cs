@@ -300,9 +300,10 @@ public partial class ChessGameManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space))
         {
             NetWorkManager.Instance.SendTestMessage("Test");
+            Debug.Log("Press send data");
         }
         
-        
+        NetWorkManager.Instance.ReceiveTestMessage();
     }
     #endregion
 
