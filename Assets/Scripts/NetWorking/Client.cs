@@ -133,10 +133,8 @@ public class Client
         socket.Send(buffer);
     }
 
-    public byte[] ReceiveFromServer()
+    public int ReceiveFromServer(byte[] buffer)
     {
-        byte[] buffer = new byte[1024];
-        socket.Receive(buffer);
-        return buffer;
+        return socket.Receive(buffer);
     }
 }

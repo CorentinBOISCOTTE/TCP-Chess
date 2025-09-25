@@ -42,7 +42,7 @@ public class NetWorkManager : MonoBehaviour
         }
     }
 
-    void SendMessage(string message)
+    public void SendTestMessage(string message)
     {
         byte[] msg = Encoding.ASCII.GetBytes(message);
 
@@ -52,7 +52,25 @@ public class NetWorkManager : MonoBehaviour
         }
         else
         {
-            host.SendDataToClient(msg);
+            host.SendToClient(msg);
         }
+    }
+    
+    public void ReceiveTestMessage()
+    {
+        byte[] msg = new byte[1024];
+        int size = 0;
+        
+        if (!IsHost)
+        {
+            size = client.ReceiveFromServer(msg);
+        }
+        else
+        {
+            size = host.ReceiveFromClient(msg);
+        }
+                  
+        string message = Encoding.ASCII.GetString(msg, 0, size);
+        Debug.Log(message);
     }
 }
