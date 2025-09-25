@@ -35,7 +35,7 @@ public class Server : MonoBehaviour
                 Debug.Log("Accepted connection");
             }
         }
-        catch(SocketException){}
+        catch(SocketException) {}
     }
 
     public void OnDestroy()

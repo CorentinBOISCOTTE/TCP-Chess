@@ -38,10 +38,7 @@ public class Host : MonoBehaviour
                 Debug.Log("Accepted connection");
             }
         }
-        catch (SocketException)
-        {
-            // no pending connection yet → ignore
-        }
+        catch (SocketException) {}
     }
 
     public void OnDestroy()
@@ -51,7 +48,7 @@ public class Host : MonoBehaviour
     
     public void EndConnection()
     {
-        if (clientSocket != null)
+        if (clientSocket is { Connected: true })
         {
             clientSocket.Shutdown(SocketShutdown.Both);
             clientSocket.Close();
