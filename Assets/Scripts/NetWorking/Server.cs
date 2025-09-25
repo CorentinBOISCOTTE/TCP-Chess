@@ -9,7 +9,7 @@ public class Server : MonoBehaviour
 {
     private Socket socket, clientSocket1, clientSocket2;
     private IPAddress ipAddress;
-    private int port = 6900;
+    private int port = 11000;
     private IPEndPoint localEndPoint;
     private bool needToConnect1, needToConnect2;
 
@@ -18,8 +18,8 @@ public class Server : MonoBehaviour
         //if (port is < 1024 or > 65535)
         //    port = 6900;
         
-        //ipAddress = NetWorking.Instance.GetIPV4FromAddressList();
-        ipAddress = IPAddress.Parse("127.0.0.1");
+        ipAddress = NetWorking.Instance.GetIPV4FromAddressList();
+        //ipAddress = IPAddress.Parse("127.0.0.1");
         //this.port = port;
         
         socket = new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
