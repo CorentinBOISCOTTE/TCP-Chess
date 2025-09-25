@@ -144,7 +144,8 @@ public class Client
     {
         try
         {
-            return socket.Receive(buffer);
+            socket.Receive(buffer);
+            return buffer.Length;
         }
         catch (SocketException ex)
         {

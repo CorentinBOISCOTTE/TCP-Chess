@@ -65,6 +65,15 @@ public class Host
 
     public int ReceiveFromClient(byte[] buffer)
     {
-        return clientSocket.Receive(buffer);
+        try
+        {
+            clientSocket.Receive(buffer);
+            return buffer.Length;
+        }
+        catch (SocketException ex)
+        {
+            
+        }
+        return 0;
     }
 }
