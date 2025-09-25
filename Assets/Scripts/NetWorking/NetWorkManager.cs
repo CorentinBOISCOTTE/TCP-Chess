@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class NetWorkManager : MonoBehaviour
 {
+    // TODO : Send ping pong data at connextion to test
     static NetWorkManager instance = null;
     public static NetWorkManager Instance 
     {
