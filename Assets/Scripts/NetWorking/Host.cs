@@ -4,28 +4,33 @@ using UnityEngine;
 using System.Net;
 using System.Net.Sockets;
 
-public class Host : MonoBehaviour
+public class Host
 {
-    [SerializeField] private int port = 11000;
-    
+    private int port = 11000;
     private Socket socket, clientSocket;
     private IPAddress ipAddress;
     private IPEndPoint localEndPoint;
-    
-    private bool needToConnect1;
 
-    public void Awake()
+    public Host()
     {
         ipAddress = NetWorking.Instance.GetIPV4FromAddressList();
         
         socket = new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
         localEndPoint = new IPEndPoint(ipAddress, port);
         
-        needToConnect1 = true;
-        
         socket.Bind(localEndPoint);
         socket.Listen(10);
         socket.Blocking = false;
+    }
+
+    ~Host()
+    {
+        EndConnection();
+    }
+
+    public void SetPort(int newPort)
+    {
+        this.port = newPort;
     }
     
     public void Update()
@@ -39,11 +44,6 @@ public class Host : MonoBehaviour
             }
         }
         catch (SocketException) {}
-    }
-
-    public void OnDestroy()
-    {
-        EndConnection();
     }
     
     public void EndConnection()

@@ -5,15 +5,14 @@ using System.Net;
 using UnityEngine;
 using System.Net.Sockets;
 
-public class Server : MonoBehaviour
+public class Server
 {
-    [SerializeField] private int port = 11000;
-    
+    private int port = 11000;
     private Socket socket, clientSocket;
     private IPAddress ipAddress;
     private IPEndPoint localEndPoint;
 
-    public void Awake()
+    public Server()
     {
         ipAddress = NetWorking.Instance.GetIPV4FromAddressList();
         
@@ -38,7 +37,7 @@ public class Server : MonoBehaviour
         catch(SocketException) {}
     }
 
-    public void OnDestroy()
+    ~Server()
     {
         EndConnection();
     }

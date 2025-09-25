@@ -7,38 +7,33 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security;
 
-public class Client : MonoBehaviour
+public class Client
 {
     private IPAddress ip; // IP address
     private Socket socket; // Link to other clients / servers
     
-    [SerializeField] private string serverIp;
-    [SerializeField] private int serverPort;
+    private string serverIp;
+    private int serverPort = 11000;
     
-    void Start()
+    public Client()
     {
         ip = NetWorking.Instance.GetIPV4FromAddressList();
         Debug.Log("IP address " + ip.ToString());
         
         socket = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
-        
-        ConnectToServer();
-    }
-    
-    void Update()
-    {
-        //string testText = "TestText";
-        //byte[] bytes = System.Runtime.Serialization.Formatters.Binary.BinaryFormatter(testText);
     }
 
-    void OnDestroy()
+    ~Client()
     {
         ShutDown();
         DisconnectFromServer();
     }
 
-    public void ConnectToServer()
+    public void ConnectToServer(string hostIp, int hostPort)
     {
+        serverIp = hostIp;
+        serverPort = hostPort;
+        
         try
         {
             IPAddress server = IPAddress.Parse(serverIp);
@@ -110,7 +105,6 @@ public class Client : MonoBehaviour
         try
         {
             socket.Close();
-
         }
         catch (ArgumentNullException ex)
         {
@@ -143,7 +137,5 @@ public class Client : MonoBehaviour
     {
         byte[] buffer = new byte[1024];
         int bufferSize = socket.Receive(buffer);
-        
-        
     }
 }
