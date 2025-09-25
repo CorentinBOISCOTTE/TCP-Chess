@@ -4,34 +4,64 @@ using UnityEngine;
 
 using System.Net;
 using System.Net.Sockets;
-using System.Runtime.Serialization.Formatters.Binary;
-
 
 public class Client : MonoBehaviour
 {
     private IPAddress ip; // IP address
     private Socket socket; // Link to other clients / servers
     
-    // Start is called before the first frame update
+    [SerializeField] private IPAddress serverIp;
+    [SerializeField] private int port;
+    
     void Start()
     {
         ip = NetWorking.Instance.GetIPV4FromAddressList();
         Debug.Log("IP address " + ip.ToString());
-
-        //entry = Dns.GetHostEntry();
-        //ip = entry.AddressList[0];
-        //
-        //socket = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+        
+        socket = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+        
+        ConnectToServer();
     }
-
-    // Update is called once per frame
+    
     void Update()
     {
         //string testText = "TestText";
         //byte[] bytes = System.Runtime.Serialization.Formatters.Binary.BinaryFormatter(testText);
     }
 
+    void OnDestroy()
+    {
+        DisconnectFromServer();
+    }
 
+    public void ConnectToServer()
+    {
+        try
+        {
+            IPEndPoint serverEndPoint = new IPEndPoint(serverIp, port);
+            socket.Connect(serverEndPoint);
+            Debug.Log("Socket connected to server");
+
+        }
+        catch (System.Exception ex)
+        {
+            Debug.Log(ex.ToString());
+        }
+    }
+    
+    public void DisconnectFromServer()
+    {
+        try
+        {
+            socket.Close();
+
+        }
+        catch (System.Exception ex)
+        {
+            Debug.Log(ex.ToString());
+        }
+    }
+    
     public void SendToServer(byte[] buffer)
     {
         socket.Send(buffer);
