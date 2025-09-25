@@ -7,9 +7,10 @@ using System.Net.Sockets;
 
 public class Server : MonoBehaviour
 {
+    [SerializeField] private int port = 11000;
+    
     private Socket socket, clientSocket1, clientSocket2;
     private IPAddress ipAddress;
-    private int port = 11000;
     private IPEndPoint localEndPoint;
 
     public void Awake()
