@@ -60,15 +60,25 @@ public class Host
 
     public void SendToClient(byte[] buffer)
     {
-        clientSocket.Send(buffer);
+        try
+        {
+            if (clientSocket != null && clientSocket.Connected)
+            {
+                clientSocket.Send(buffer);
+            }
+        }
+        catch (SocketException) {}
     }
 
     public int ReceiveFromClient(byte[] buffer)
     {
         try
         {
-            clientSocket.Receive(buffer);
-            return buffer.Length;
+            if (clientSocket != null && clientSocket.Connected)
+            {
+                clientSocket.Receive(buffer);
+                return buffer.Length;
+            }
         }
         catch (SocketException ex)
         {
