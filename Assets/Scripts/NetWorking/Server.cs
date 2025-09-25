@@ -9,7 +9,7 @@ public class Server : MonoBehaviour
 {
     [SerializeField] private int port = 11000;
     
-    private Socket socket, clientSocket1, clientSocket2;
+    private Socket socket, clientSocket;
     private IPAddress ipAddress;
     private IPEndPoint localEndPoint;
 
@@ -29,15 +29,10 @@ public class Server : MonoBehaviour
     {
         try
         {
-            if (clientSocket1 == null)
+            if (clientSocket == null)
             {
-                clientSocket1 = socket.Accept();
-                Debug.Log("Accepted connection 1");
-            }
-            else if (clientSocket2 == null)
-            {
-                clientSocket2 = socket.Accept();
-                Debug.Log("Accepted connection 2");
+                clientSocket = socket.Accept();
+                Debug.Log("Accepted connection");
             }
         }
         catch(SocketException){}
@@ -50,16 +45,10 @@ public class Server : MonoBehaviour
     
     public void EndConnection()
     {
-        if (clientSocket2 != null)
+        if (clientSocket != null)
         {
-            clientSocket2.Shutdown(SocketShutdown.Both);
-            clientSocket2.Close();
-        }
-
-        if (clientSocket1 != null)
-        {
-            clientSocket1.Shutdown(SocketShutdown.Both);
-            clientSocket1.Close();
+            clientSocket.Shutdown(SocketShutdown.Both);
+            clientSocket.Close();
         }
         
         socket.Close();
