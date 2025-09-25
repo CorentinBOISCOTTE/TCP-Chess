@@ -37,6 +37,11 @@ public class NetWorkManager : MonoBehaviour
 
     void Update()
     {
+        if (!IsHost && !client.IsConnected())
+        {
+            client.ConnectToServer(ServerIP, ServerPort);
+        }
+        
         if (IsHost == true && !host.IsConnected())
         {
             host.Update();

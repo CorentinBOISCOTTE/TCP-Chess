@@ -32,6 +32,7 @@ public class Client
 
     public void ConnectToServer(string hostIp, int hostPort)
     {
+        
         serverIp = hostIp;
         serverPort = hostPort;
         
@@ -152,5 +153,10 @@ public class Client
             
         }
         return 0;
+    }
+    
+    public bool IsConnected()
+    {
+        return socket.Connected;
     }
 }
