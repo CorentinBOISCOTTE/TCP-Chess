@@ -76,8 +76,8 @@ public class Host
         {
             if (clientSocket != null && clientSocket.Connected)
             {
-                clientSocket.Receive(buffer);
-                return buffer.Length;
+                int bytesRead = clientSocket.Receive(buffer);
+                return bytesRead;
             }
         }
         catch (SocketException ex)
