@@ -57,4 +57,14 @@ public class Host
     {
         return socket.Connected;
     }
+
+    public int SendDataToAll(byte[] buffer)
+    {
+        return clientSocket.Send(buffer);
+    }
+
+    public int ReceiveData(byte[] buffer)
+    {
+        return clientSocket.Receive(buffer);
+    }
 }
