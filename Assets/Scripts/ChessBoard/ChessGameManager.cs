@@ -35,6 +35,9 @@ public partial class ChessGameManager : MonoBehaviour
     [SerializeField]
     private bool isAIEnabled = true;
 
+    [SerializeField]
+    private bool isGameStart = false;
+    
     private ChessAI chessAI = null;
     private Transform boardTransform = null;
     private static int BOARD_SIZE = 8;
@@ -252,8 +255,11 @@ public partial class ChessGameManager : MonoBehaviour
     private float zOffset = 0.5f;
     private float widthOffset = 3.5f;
 
-    void Start()
+    public void LaunchGame(bool isAi)
     {
+        isGameStart = true;
+        isAIEnabled = isAi;
+        
         pieceLayerMask = 1 << LayerMask.NameToLayer("Piece");
         boardLayerMask = 1 << LayerMask.NameToLayer("Board");
 
@@ -285,9 +291,15 @@ public partial class ChessGameManager : MonoBehaviour
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
     }
+    void Start()
+    {
+        
+    }
 
     void Update()
     {
+        if (!isGameStart)
+            return;
         // human player always plays white
         if (teamTurn == EChessTeam.White)
             UpdatePlayerTurn();
