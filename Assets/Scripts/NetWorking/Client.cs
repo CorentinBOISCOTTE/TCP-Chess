@@ -144,7 +144,7 @@ public class Client
 
     public int ReceiveFromServer(byte[] buffer)
     {
-        if (socket == null || !socket.Connected)
+        if (socket == null)
             return 0;
         try
         {

@@ -67,6 +67,7 @@ public class UIJoinButton : UIPanel
         Debug.Log(port);
         
         // Send data to network
+        NetWorkManager.Instance.StartNetworking(false, port, ipAddress.ToString());
         ChessGameManager.Instance.LaunchGame(false);
     }
 }

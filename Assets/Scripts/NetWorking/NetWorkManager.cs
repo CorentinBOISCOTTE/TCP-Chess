@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Net;
 using System.Text;
 using UnityEngine;
 
@@ -25,6 +26,15 @@ public class NetWorkManager : MonoBehaviour
     [SerializeField] private bool IsHost = false;
     void Start()
     {
+        
+    }
+
+    public void StartNetworking(bool isHosting, int port, string serverIPAddress)
+    {
+        IsHost = isHosting;
+        ServerPort = port;
+        ServerIP = serverIPAddress;
+        
         if (IsHost)
         {
             host = new Host(ServerPort);
