@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
 
 public class Host
 {
@@ -39,6 +40,10 @@ public class Host
             {
                 clientSocket = socket.Accept();
                 Debug.Log("Accepted connection");
+                byte[] msg = Encoding.ASCII.GetBytes("Connected");
+                SendToClient(msg);
+                byte[] buffer = new byte[1024];
+                ReceiveFromClient(buffer);
             }
         }
         catch (SocketException) {}

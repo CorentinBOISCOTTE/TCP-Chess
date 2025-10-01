@@ -6,6 +6,7 @@ using UnityEngine;
 using System.Net;
 using System.Net.Sockets;
 using System.Security;
+using System.Text;
 
 public class Client
 {
@@ -42,7 +43,9 @@ public class Client
             IPEndPoint serverEndPoint = new IPEndPoint(server, serverPort);
             socket.Connect(serverEndPoint);
             Debug.Log("Socket connected to server : " + server.ToString());
-
+            byte[] buffer = new byte[1024];
+            ReceiveFromServer(buffer);
+            byte[] msg = Encoding.ASCII.GetBytes("Connected");
         }
         catch (ArgumentNullException ex)
         {
