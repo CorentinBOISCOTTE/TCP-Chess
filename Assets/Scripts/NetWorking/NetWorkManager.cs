@@ -24,6 +24,7 @@ public class NetWorkManager : MonoBehaviour
     [SerializeField] private string ServerIP = "127.0.0.1";
     [SerializeField] private int ServerPort = 11000;
     [SerializeField] private bool IsHost = false;
+    [SerializeField] private bool IsStarted = false;
     void Start()
     {
         
@@ -31,6 +32,8 @@ public class NetWorkManager : MonoBehaviour
 
     public void StartNetworking(bool isHosting, int port, string serverIPAddress)
     {
+        IsStarted = true;
+        
         IsHost = isHosting;
         ServerPort = port;
         ServerIP = serverIPAddress;
@@ -44,16 +47,20 @@ public class NetWorkManager : MonoBehaviour
             client = new Client();
             client.ConnectToServer(ServerIP, ServerPort);
         }
+        
     }
 
     void Update()
     {
+        if (!IsStarted)
+            return;
+        
         if (!IsHost && !client.IsConnected())
         {
             client.ConnectToServer(ServerIP, ServerPort);
         }
         
-        if (IsHost == true && !host.IsConnected())
+        if (IsHost && !host.IsConnected())
         {
             host.Update();
         }
