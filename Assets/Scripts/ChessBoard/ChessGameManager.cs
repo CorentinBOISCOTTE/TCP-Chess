@@ -300,22 +300,50 @@ public partial class ChessGameManager : MonoBehaviour
     {
         if (!isGameStart)
             return;
+        
+        NetWorkManager.Instance.ReceiveData();
         // human player always plays white
         if (teamTurn == EChessTeam.White)
-            UpdatePlayerTurn();
+        {
+            if (NetWorkManager.Instance.IsHost)
+                UpdatePlayerTurn();
+            else
+            {
+                int[] moveData = NetWorkManager.Instance.GetLastProcessedMove();
+                Move move = new Move();
+                move.from = moveData[0];
+                move.to = moveData[1];
+                
+                PlayTurn(move);
+
+                UpdatePieces();
+            }
+        }
         // AI plays black
         else if (isAIEnabled)
             UpdateAITurn();
         else
-            UpdatePlayerTurn();
+        {
+            if (!NetWorkManager.Instance.IsHost)
+                UpdatePlayerTurn();
+            else
+            {
+                int[] moveData = NetWorkManager.Instance.GetLastProcessedMove();
+                Move move = new Move();
+                move.from = moveData[0];
+                move.to = moveData[1];
+                
+                PlayTurn(move);
+
+                UpdatePieces();
+            }
+        }
 
         //if (Input.GetKeyDown(KeyCode.Space))
         //{
         //    NetWorkManager.Instance.SendTestMessage("Test");
         //    Debug.Log("Press send data");
         //}
-        
-        NetWorkManager.Instance.ReceiveTestMessage();
     }
     #endregion
 
@@ -444,6 +472,7 @@ public partial class ChessGameManager : MonoBehaviour
                 move.to = destPos;
 
                 PlayTurn(move);
+                NetWorkManager.Instance.SendMove(move);
 
                 UpdatePieces();
             }

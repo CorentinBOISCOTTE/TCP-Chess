@@ -19,11 +19,13 @@ public class NetWorkManager : MonoBehaviour
         }
     }
     
+    private int[] processedMove = {255, 255};
+    private string lastMessage = "";
     private Host host = null;
     private Client client = null;
     [SerializeField] private string ServerIP = "127.0.0.1";
     [SerializeField] private int ServerPort = 11000;
-    [SerializeField] private bool IsHost = false;
+    public bool IsHost = false;
     [SerializeField] private bool IsStarted = false;
     void Start()
     {
@@ -68,6 +70,11 @@ public class NetWorkManager : MonoBehaviour
 
     public void SendTestMessage(string message)
     {
+        if (Encoding.ASCII.GetByteCount(message) == 2)
+            message += " ";
+        
+        Debug.Log(message);
+        
         byte[] msg = Encoding.ASCII.GetBytes(message);
 
         if (!IsHost)
@@ -78,6 +85,61 @@ public class NetWorkManager : MonoBehaviour
         {
             host.SendToClient(msg);
         }
+    }
+    
+    public void SendMove(ChessGameManager.Move move)
+    {
+        if (!IsHost)
+        {
+            client.SendMove(move);
+        }
+        else
+        {
+            host.SendMove(move);
+        }
+    }
+
+    public void ReceiveData()
+    {
+        if (!IsStarted)
+            return;
+        
+        byte[] data = new byte[1024];
+        int size = 0;
+        
+        if (!IsHost)
+        {
+            size = client.ReceiveFromServer(data);
+        }
+        else
+        {
+            size = host.ReceiveFromClient(data);
+        }
+
+        if (size == 0)
+            return;
+
+        if (size == 2)
+        {
+            int[] moveArray = Array.ConvertAll(data, b => (int)b);
+            ProcessMoveData(moveArray);
+            return;
+        }
+        
+        string message = Encoding.ASCII.GetString(data, 0, size);
+        ProcessMessageData(message);
+    }
+
+    private void ProcessMoveData(int[] buffer)
+    {
+        processedMove[0] = buffer[0];
+        processedMove[1] = buffer[1];
+    }
+
+    private void ProcessMessageData(string message)
+    {
+        Debug.Log(message);
+        lastMessage = message;
     }
     
     public void ReceiveTestMessage()
@@ -102,5 +164,20 @@ public class NetWorkManager : MonoBehaviour
             string message = Encoding.ASCII.GetString(msg, 0, size);
             Debug.Log(message);
         }
+    }
+
+    public int[] GetLastProcessedMove()
+    {
+        int[] newMove = {processedMove[0], processedMove[1]};
+        processedMove[0] = 255;
+        processedMove[1] = 255;
+        return newMove;
+    }
+
+    public string GetLastMessage()
+    {
+        string message = lastMessage;
+        lastMessage = "";
+        return message;
     }
 }

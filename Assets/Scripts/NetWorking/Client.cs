@@ -136,10 +136,7 @@ public class Client
         {
             socket.Send(buffer);
         }
-        catch (SocketException ex)
-        {
-            
-        }
+        catch (SocketException) {}
     }
 
     public int ReceiveFromServer(byte[] buffer)
@@ -151,10 +148,7 @@ public class Client
             int bytesRead = socket.Receive(buffer);
             return bytesRead;
         }
-        catch (SocketException ex)
-        {
-            
-        }
+        catch (SocketException) {}
         return 0;
     }
 
