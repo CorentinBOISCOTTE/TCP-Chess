@@ -62,6 +62,7 @@ public class UIJoinButton : UIPanel
             return;
         }
         UIManager.Instance.DisablePanel(State);
+        UIManager.Instance.EnablePanel(UIState.ChatButton);
         
         Debug.Log(ipAddress);
         Debug.Log(port);

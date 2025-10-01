@@ -11,7 +11,8 @@ namespace Global
     {
         JoinButton,
         HostButton,
-        LocalButton
+        LocalButton,
+        ChatButton,
     }
 }
 

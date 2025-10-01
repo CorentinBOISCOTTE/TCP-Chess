@@ -309,11 +309,11 @@ public partial class ChessGameManager : MonoBehaviour
         else
             UpdatePlayerTurn();
 
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            NetWorkManager.Instance.SendTestMessage("Test");
-            Debug.Log("Press send data");
-        }
+        //if (Input.GetKeyDown(KeyCode.Space))
+        //{
+        //    NetWorkManager.Instance.SendTestMessage("Test");
+        //    Debug.Log("Press send data");
+        //}
         
         NetWorkManager.Instance.ReceiveTestMessage();
     }

@@ -82,6 +82,9 @@ public class NetWorkManager : MonoBehaviour
     
     public void ReceiveTestMessage()
     {
+        if (!IsStarted)
+            return;
+        
         byte[] msg = new byte[1024];
         int size = 0;
         
