@@ -150,7 +150,10 @@ public class Client
 
     public void SendMove(ChessGameManager.Move move)
     {
-        byte[] buffer = { (byte)move.from, (byte)move.to };
+        byte[] buffer = new byte[3];
+        buffer[0] = NetWorkManager.Instance.GetMoveID;
+        buffer[1] = (byte)move.from;
+        buffer[2] = (byte)move.to;
         
         try
         {
