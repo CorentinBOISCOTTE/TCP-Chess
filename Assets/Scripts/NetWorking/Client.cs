@@ -42,10 +42,6 @@ public class Client
             IPAddress server = IPAddress.Parse(serverIp);
             IPEndPoint serverEndPoint = new IPEndPoint(server, serverPort);
             socket.Connect(serverEndPoint);
-            Debug.Log("Socket connected to server : " + server.ToString());
-            byte[] buffer = new byte[1024];
-            ReceiveFromServer(buffer);
-            byte[] msg = Encoding.ASCII.GetBytes("Connected");
         }
         catch (ArgumentNullException ex)
         {

@@ -41,10 +41,7 @@ public class Host
             {
                 clientSocket = socket.Accept();
                 Debug.Log("Accepted connection");
-                byte[] msg = Encoding.ASCII.GetBytes("Connected");
-                SendToClient(msg);
-                byte[] buffer = new byte[1024];
-                ReceiveFromClient(buffer);
+                NetWorkManager.Instance.SendConnectionMessage();
             }
         }
         catch (SocketException) {}
@@ -94,7 +91,10 @@ public class Host
 
     public void SendMove(ChessGameManager.Move move)
     {
-        byte[] buffer = { (byte)move.from, (byte)move.to };
+        byte[] buffer = new byte[3];
+        buffer[0] = NetWorkManager.Instance.GetMoveID;
+        buffer[1] = (byte)move.from;
+        buffer[2] = (byte)move.to;
         
         try
         {

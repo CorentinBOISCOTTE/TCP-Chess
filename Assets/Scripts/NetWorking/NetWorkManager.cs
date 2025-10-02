@@ -7,7 +7,6 @@ using UnityEngine;
 
 public class NetWorkManager : MonoBehaviour
 {
-    // TODO : Send ping pong data at connextion to test
     static NetWorkManager instance = null;
     public static NetWorkManager Instance 
     {
@@ -27,6 +26,17 @@ public class NetWorkManager : MonoBehaviour
     [SerializeField] private int ServerPort = 11000;
     public bool IsHost = false;
     [SerializeField] private bool IsStarted = false;
+
+    [SerializeField] private const byte MOVEID = 128;
+    [SerializeField] private const byte MESSAGEID = 129;
+    [SerializeField] private const byte CONNECTIONID = 130;
+    [SerializeField] private const byte DISCONNECTIONID = 255;
+
+    public byte GetMoveID => MOVEID;
+    public byte GetMessageID => MESSAGEID;
+    public byte GetConnectionID => CONNECTIONID;
+    public byte GetDisconnectionID => DISCONNECTIONID;
+    
     void Start()
     {
         
@@ -70,21 +80,39 @@ public class NetWorkManager : MonoBehaviour
 
     public void SendTestMessage(string message)
     {
-        if (Encoding.ASCII.GetByteCount(message) == 2)
-            message += " ";
-        
         Debug.Log(message);
         
         byte[] msg = Encoding.ASCII.GetBytes(message);
+        
+        byte[] buffer = new byte[msg.Length + 1];
+        buffer[0] = MESSAGEID;
+        Array.Copy(msg, 0, buffer, 1, msg.Length);
 
         if (!IsHost)
         {
-            client.SendToServer(msg);
+            client.SendToServer(buffer);
         }
         else
         {
-            host.SendToClient(msg);
+            host.SendToClient(buffer);
         }
+    }
+    
+    public void SendConnectionMessage()
+    {
+        byte[] buffer = new byte[1];
+        buffer[0] = CONNECTIONID;
+        
+        if (!IsHost)
+        {
+            client.SendToServer(buffer);
+        }
+        else
+        {
+            host.SendToClient(buffer);
+        }
+        
+        Debug.Log("Sent connection message");
     }
     
     public void SendMove(ChessGameManager.Move move)
@@ -119,15 +147,33 @@ public class NetWorkManager : MonoBehaviour
         if (size == 0)
             return;
 
-        if (size == 2)
+        switch (data[0])
         {
-            int[] moveArray = Array.ConvertAll(data, b => (int)b);
-            ProcessMoveData(moveArray);
-            return;
+            case MOVEID:
+                if (size != 3)
+                    return;
+
+                int[] moveArray = new int[2];
+                moveArray[0] = data[1];
+                moveArray[1] = data[2];
+                
+                ProcessMoveData(moveArray);
+                break;
+            case MESSAGEID:
+                string message = Encoding.ASCII.GetString(data, 1, size - 1);
+                ProcessMessageData(message);
+                break;
+            case CONNECTIONID:
+                if (IsHost)
+                    break;
+                Debug.Log("Received connection message");
+                SendConnectionMessage();
+                break;
+            case DISCONNECTIONID:
+                break;
+            default:
+                break;
         }
-        
-        string message = Encoding.ASCII.GetString(data, 0, size);
-        ProcessMessageData(message);
     }
 
     private void ProcessMoveData(int[] buffer)
