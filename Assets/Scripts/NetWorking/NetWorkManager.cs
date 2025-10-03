@@ -78,7 +78,7 @@ public class NetWorkManager : MonoBehaviour
         }
     }
 
-    public void SendTestMessage(string message)
+    public void SendChatMessage(string message)
     {
         Debug.Log(message);
         
@@ -117,13 +117,17 @@ public class NetWorkManager : MonoBehaviour
     
     public void SendMove(ChessGameManager.Move move)
     {
+        byte[] buffer = new byte[3];
+        buffer[0] = MOVEID;
+        buffer[1] = (byte)move.from;
+        buffer[2] = (byte)move.to;
         if (!IsHost)
         {
-            client.SendMove(move);
+            client.SendToServer(buffer);
         }
         else
         {
-            host.SendMove(move);
+            host.SendToClient(buffer);
         }
     }
 

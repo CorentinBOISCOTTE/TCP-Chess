@@ -75,7 +75,7 @@ public class UIChat : UIPanel
         
         Debug.Log("Message send : " + messageInputField.text);
         
-        NetWorkManager.Instance.SendTestMessage(messageInputField.text);
+        NetWorkManager.Instance.SendChatMessage(messageInputField.text);
         // Send data to network
         
         DisplayMessage(messageInputField.text);
@@ -93,14 +93,9 @@ public class UIChat : UIPanel
 
     private void DisplayMessage(string message, bool invertSenderName = false)
     {
-        string messageHeader;
-        
         bool isHost = NetWorkManager.Instance.IsHost;
 
-        if (isHost || (!isHost && invertSenderName))
-            messageHeader = "Host: ";
-        else
-            messageHeader = "Client: ";
+        string messageHeader = (isHost ^ invertSenderName) ? "Host: " : "Client: ";
 
         ChatMessage chatMessage = new ChatMessage();
         chatMessage.message = messageHeader + message;

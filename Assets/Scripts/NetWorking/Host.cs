@@ -88,49 +88,4 @@ public class Host
         catch (SocketException) {}
         return 0;
     }
-
-    public void SendMove(ChessGameManager.Move move)
-    {
-        byte[] buffer = new byte[3];
-        buffer[0] = NetWorkManager.Instance.GetMoveID;
-        buffer[1] = (byte)move.from;
-        buffer[2] = (byte)move.to;
-        
-        try
-        {
-            if (clientSocket != null && clientSocket.Connected)
-            {
-                clientSocket.Send(buffer);
-            }
-        }
-        catch (SocketException) {}
-    }
-
-    public ChessGameManager.Move ReceiveMoveFromClient()
-    {
-        ChessGameManager.Move move = new ChessGameManager.Move(); 
-        
-        if (socket == null)
-            return move;
-        
-        byte[] buffer = new byte[2];
-        
-        try
-        {
-            int bytesRead = clientSocket.Receive(buffer);
-
-            if (bytesRead != 2)
-            {
-                Debug.LogError("Error, not a valid move !!!");
-                return move;
-            }
-            
-            int[] moveArray = Array.ConvertAll(buffer, b => (int)b);
-            move.from = moveArray[0];
-            move.to = moveArray[1];
-            return move;
-        }
-        catch (SocketException) {}
-        return move;
-    }
 }
