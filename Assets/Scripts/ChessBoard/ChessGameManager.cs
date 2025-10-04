@@ -338,12 +338,6 @@ public partial class ChessGameManager : MonoBehaviour
                 UpdatePieces();
             }
         }
-
-        //if (Input.GetKeyDown(KeyCode.Space))
-        //{
-        //    NetWorkManager.Instance.SendTestMessage("Test");
-        //    Debug.Log("Press send data");
-        //}
     }
     #endregion
 

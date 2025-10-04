@@ -174,6 +174,7 @@ public class NetWorkManager : MonoBehaviour
                 SendConnectionMessage();
                 break;
             case DISCONNECTIONID:
+                HandleDisconnection();
                 break;
             default:
                 break;
@@ -191,29 +192,10 @@ public class NetWorkManager : MonoBehaviour
         Debug.Log(message);
         lastMessage = message;
     }
-    
-    public void ReceiveTestMessage()
-    {
-        if (!IsStarted)
-            return;
-        
-        byte[] msg = new byte[1024];
-        int size = 0;
-        
-        if (!IsHost)
-        {
-            size = client.ReceiveFromServer(msg);
-        }
-        else
-        {
-            size = host.ReceiveFromClient(msg);
-        }
 
-        if (size != 0)
-        {
-            string message = Encoding.ASCII.GetString(msg, 0, size);
-            Debug.Log(message);
-        }
+    private void HandleDisconnection()
+    {
+        
     }
 
     public int[] GetLastProcessedMove()

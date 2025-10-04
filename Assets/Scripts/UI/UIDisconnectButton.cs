@@ -1,0 +1,29 @@
+using Global;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class UIDisconnectButton : UIPanel
+{
+    [SerializeField] Button disconnectButton;
+    
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        State = UIState.DisconnectButton;
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+
+    public override void Enable()
+    {
+        disconnectButton.gameObject.SetActive(true);
+    }
+    public override void Disable()
+    {
+        disconnectButton.gameObject.SetActive(false);
+    }
+}

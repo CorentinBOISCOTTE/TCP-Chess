@@ -56,6 +56,7 @@ public class UIHostButton : UIPanel
         
         UIManager.Instance.DisablePanel(State);
         UIManager.Instance.EnablePanel(UIState.ChatButton);
+        UIManager.Instance.EnablePanel(UIState.DisconnectButton);
         // Send data to network
     }
 }

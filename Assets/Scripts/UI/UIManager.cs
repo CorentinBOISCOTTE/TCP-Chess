@@ -13,6 +13,7 @@ namespace Global
         HostButton,
         LocalButton,
         ChatButton,
+        DisconnectButton
     }
 }
 
