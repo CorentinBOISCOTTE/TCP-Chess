@@ -132,6 +132,8 @@ public partial class ChessGameManager : MonoBehaviour
 
     BoardState boardState = null;
     public BoardState GetBoardState() { return boardState; }
+    
+    public int GetBoardSize => BOARD_SIZE;
 
     EChessTeam teamTurn;
 
@@ -224,6 +226,11 @@ public partial class ChessGameManager : MonoBehaviour
         return scores[(int)team];
     }
 
+    public void SetScore(EChessTeam team, uint score)
+    {
+        scores[(int)team] = score;
+    }
+
     private void UpdateBoardPiece(Transform pieceTransform, int destPos)
     {
         pieceTransform.position = GetWorldPos(destPos);
@@ -305,7 +312,7 @@ public partial class ChessGameManager : MonoBehaviour
         // human player always plays white
         if (teamTurn == EChessTeam.White)
         {
-            if (NetWorkManager.Instance.IsHost)
+            if (NetWorkManager.Instance.GetIsHost)
                 UpdatePlayerTurn();
             else
             {
@@ -324,7 +331,7 @@ public partial class ChessGameManager : MonoBehaviour
             UpdateAITurn();
         else
         {
-            if (!NetWorkManager.Instance.IsHost)
+            if (!NetWorkManager.Instance.GetIsHost)
                 UpdatePlayerTurn();
             else
             {

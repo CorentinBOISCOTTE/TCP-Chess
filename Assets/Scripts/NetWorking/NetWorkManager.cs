@@ -24,17 +24,22 @@ public class NetWorkManager : MonoBehaviour
     private Client client = null;
     [SerializeField] private string ServerIP = "127.0.0.1";
     [SerializeField] private int ServerPort = 11000;
-    public bool IsHost = false;
+    private bool IsHost = false;
+    private bool IsSpectator = false;
     [SerializeField] private bool IsStarted = false;
 
     [SerializeField] private const byte MOVEID = 128;
     [SerializeField] private const byte MESSAGEID = 129;
     [SerializeField] private const byte CONNECTIONID = 130;
+    [SerializeField] private const byte GAMESTATEID = 131;
     [SerializeField] private const byte DISCONNECTIONID = 255;
 
+    public bool GetIsHost => IsHost;
+    public bool GetIsSpectator => IsSpectator;
     public byte GetMoveID => MOVEID;
     public byte GetMessageID => MESSAGEID;
     public byte GetConnectionID => CONNECTIONID;
+    public byte GetGameStateID => GAMESTATEID;
     public byte GetDisconnectionID => DISCONNECTIONID;
     
     void Start()

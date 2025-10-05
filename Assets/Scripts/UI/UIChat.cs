@@ -93,7 +93,7 @@ public class UIChat : UIPanel
 
     private void DisplayMessage(string message, bool invertSenderName = false)
     {
-        bool isHost = NetWorkManager.Instance.IsHost;
+        bool isHost = NetWorkManager.Instance.GetIsHost;
 
         string messageHeader = (isHost ^ invertSenderName) ? "Host: " : "Client: ";
 
