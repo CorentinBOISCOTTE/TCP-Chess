@@ -57,6 +57,7 @@ public class Host
                 connectionMessage[1] = 1;
                 spectatorSocket.Send(connectionMessage);
                 spectatorSockets.Add(spectatorSocket);
+                SendBoardState(spectatorSockets.Count - 1);
             }
         }
         catch (SocketException) {}
@@ -138,5 +139,18 @@ public class Host
     public bool IsConnected()
     {
         return socket.Connected;
+    }
+
+    private void SendBoardState(int index)
+    {
+        ChessGameManager.BoardState boardState = ChessGameManager.Instance.GetBoardState();
+        int boardSize = ChessGameManager.Instance.GetBoardSize;
+        int[] scores = new int[2];
+        scores[0] = (int)ChessGameManager.Instance.GetScore(ChessGameManager.EChessTeam.White);
+        scores[1] = (int)ChessGameManager.Instance.GetScore(ChessGameManager.EChessTeam.Black);
+        int turn = ChessGameManager.Instance.GetTeamTurn;
+        
+        byte id = NetWorkManager.Instance.GetGameStateID;
+        
     }
 }

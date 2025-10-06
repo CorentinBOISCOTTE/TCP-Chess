@@ -136,6 +136,13 @@ public partial class ChessGameManager : MonoBehaviour
     public int GetBoardSize => BOARD_SIZE;
 
     EChessTeam teamTurn;
+    
+    public int GetTeamTurn => (int)teamTurn;
+
+    public void SetTeamTurn(int team)
+    {
+        teamTurn = (EChessTeam)team;
+    }
 
     List<uint> scores;
 
