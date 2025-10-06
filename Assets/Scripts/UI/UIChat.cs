@@ -38,7 +38,10 @@ public class UIChat : UIPanel
         if (lastMessage.IsNullOrEmpty())
             return;
         
-        DisplayMessage(lastMessage, true);
+        if (!NetWorkManager.Instance.GetIsSpectator)
+            DisplayMessage(lastMessage, true);
+        else
+            DisplayMessage(lastMessage, NetWorkManager.Instance.GetInvertSenderName);
     }
 
     public override void Enable()
@@ -70,6 +73,9 @@ public class UIChat : UIPanel
 
     public void OnSendMessageButtonClicked()
     {
+        if (NetWorkManager.Instance.GetIsSpectator)
+            return;
+        
         if (messageInputField.text.IsNullOrEmpty())
             return;
         

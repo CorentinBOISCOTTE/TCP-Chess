@@ -26,6 +26,7 @@ public class NetWorkManager : MonoBehaviour
     [SerializeField] private int ServerPort = 11000;
     private bool IsHost = false;
     private bool IsSpectator = false;
+    private bool InvertSenderName = false;
     [SerializeField] private bool IsStarted = false;
 
     [SerializeField] private const byte MOVEID = 128;
@@ -36,6 +37,7 @@ public class NetWorkManager : MonoBehaviour
 
     public bool GetIsHost => IsHost;
     public bool GetIsSpectator => IsSpectator;
+    public bool GetInvertSenderName => InvertSenderName;
     public byte GetMoveID => MOVEID;
     public byte GetMessageID => MESSAGEID;
     public byte GetConnectionID => CONNECTIONID;
@@ -90,35 +92,26 @@ public class NetWorkManager : MonoBehaviour
         
         byte[] msg = Encoding.ASCII.GetBytes(message);
         
-        byte[] buffer = new byte[msg.Length + 1];
+        byte[] buffer = new byte[msg.Length + 2];
         buffer[0] = MESSAGEID;
-        Array.Copy(msg, 0, buffer, 1, msg.Length);
+        buffer[1] = (byte)(IsHost ? 1 : 0);
+        Array.Copy(msg, 0, buffer, 2, msg.Length);
 
-        if (!IsHost)
+        if (IsHost)
+        {
+            host.SendToClients(buffer);
+        }
+        else if (!IsSpectator)
         {
             client.SendToServer(buffer);
-        }
-        else
-        {
-            host.SendToClient(buffer);
         }
     }
     
-    public void SendConnectionMessage()
+    public byte[] GetConnectionMessage()
     {
-        byte[] buffer = new byte[1];
+        byte[] buffer = new byte[2];
         buffer[0] = CONNECTIONID;
-        
-        if (!IsHost)
-        {
-            client.SendToServer(buffer);
-        }
-        else
-        {
-            host.SendToClient(buffer);
-        }
-        
-        Debug.Log("Sent connection message");
+        return buffer;
     }
     public void SendDisconnectionMessage()
     {
@@ -131,7 +124,7 @@ public class NetWorkManager : MonoBehaviour
         }
         else
         {
-            host.SendToClient(buffer);
+            host.SendToClients(buffer);
         }
         
         Debug.Log("Sent connection message");
@@ -149,7 +142,7 @@ public class NetWorkManager : MonoBehaviour
         }
         else
         {
-            host.SendToClient(buffer);
+            host.SendToClients(buffer);
         }
     }
 
@@ -176,7 +169,7 @@ public class NetWorkManager : MonoBehaviour
         switch (data[0])
         {
             case MOVEID:
-                if (size != 3)
+                if (size < 3)
                     return;
 
                 int[] moveArray = new int[2];
@@ -184,16 +177,27 @@ public class NetWorkManager : MonoBehaviour
                 moveArray[1] = data[2];
                 
                 ProcessMoveData(moveArray);
+                
+                if (IsHost)
+                    host.SendToSpectators(data);
                 break;
             case MESSAGEID:
-                string message = Encoding.ASCII.GetString(data, 1, size - 1);
+                InvertSenderName = (data[1] == 1);
+                if (IsHost)
+                {
+                    data[1] = 0;
+                    host.SendToSpectators(data);
+                }
+                string message = Encoding.ASCII.GetString(data, 2, size - 2);
                 ProcessMessageData(message);
                 break;
             case CONNECTIONID:
                 if (IsHost)
                     break;
+                IsSpectator = (data[1] == 1);
                 Debug.Log("Received connection message");
-                SendConnectionMessage();
+                byte[] connectionMessage = GetConnectionMessage();
+                client.SendToServer(connectionMessage);
                 break;
             case DISCONNECTIONID:
                 HandleDisconnection();

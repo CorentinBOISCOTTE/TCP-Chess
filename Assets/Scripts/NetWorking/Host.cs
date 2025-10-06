@@ -11,6 +11,7 @@ public class Host
 {
     private int port = 11000;
     private Socket socket, clientSocket;
+    private List<Socket> spectatorSockets = new List<Socket>();
     private IPAddress ipAddress;
     private IPEndPoint localEndPoint;
 
@@ -44,7 +45,18 @@ public class Host
             {
                 clientSocket = socket.Accept();
                 Debug.Log("Accepted connection");
-                NetWorkManager.Instance.SendConnectionMessage();
+                byte[] connectionMessage = NetWorkManager.Instance.GetConnectionMessage();
+                connectionMessage[1] = 0;
+                clientSocket.Send(connectionMessage);
+            }
+            else
+            {
+                Socket spectatorSocket = socket.Accept();
+                Debug.Log("Accepted new spectator connection");
+                byte[] connectionMessage = NetWorkManager.Instance.GetConnectionMessage();
+                connectionMessage[1] = 1;
+                spectatorSocket.Send(connectionMessage);
+                spectatorSockets.Add(spectatorSocket);
             }
         }
         catch (SocketException) {}
@@ -65,13 +77,46 @@ public class Host
         NetWorking.CloseSocket(socket);
     }
     
-    public void SendToClient(byte[] buffer)
+    public void SendToClients(byte[] buffer)
     {
         try
         {
             if (clientSocket != null && clientSocket.Connected)
             {
                 clientSocket.Send(buffer);
+            }
+
+            if (spectatorSockets.Count <= 0)
+                return;
+
+            foreach (Socket spectatorSocket in spectatorSockets)
+            {
+                if (spectatorSocket == null)
+                    continue;
+
+                if (!spectatorSocket.Connected)
+                    continue;
+                spectatorSocket.Send(buffer);
+            }
+        }
+        catch (SocketException) {}
+    }
+
+    public void SendToSpectators(byte[] buffer)
+    {
+        try
+        {
+            if (spectatorSockets.Count <= 0)
+                return;
+
+            foreach (Socket spectatorSocket in spectatorSockets)
+            {
+                if (spectatorSocket == null)
+                    continue;
+
+                if (!spectatorSocket.Connected)
+                    continue;
+                spectatorSocket.Send(buffer);
             }
         }
         catch (SocketException) {}

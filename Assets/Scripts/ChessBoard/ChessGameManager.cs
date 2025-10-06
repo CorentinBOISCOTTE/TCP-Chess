@@ -312,7 +312,7 @@ public partial class ChessGameManager : MonoBehaviour
         // human player always plays white
         if (teamTurn == EChessTeam.White)
         {
-            if (NetWorkManager.Instance.GetIsHost)
+            if (NetWorkManager.Instance.GetIsHost && !NetWorkManager.Instance.GetIsSpectator)
                 UpdatePlayerTurn();
             else
             {
@@ -331,7 +331,7 @@ public partial class ChessGameManager : MonoBehaviour
             UpdateAITurn();
         else
         {
-            if (!NetWorkManager.Instance.GetIsHost)
+            if (!NetWorkManager.Instance.GetIsHost && !NetWorkManager.Instance.GetIsSpectator)
                 UpdatePlayerTurn();
             else
             {
