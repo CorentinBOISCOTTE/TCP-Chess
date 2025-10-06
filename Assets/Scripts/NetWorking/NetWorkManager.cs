@@ -223,7 +223,6 @@ public class NetWorkManager : MonoBehaviour
     {
         if (IsHost)
         {
-            client.DisconnectFromServer();
             host.DisconnectFromClient();
             return;
         }
