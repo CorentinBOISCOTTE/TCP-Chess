@@ -58,6 +58,7 @@ public class NetWorkManager : MonoBehaviour
         if (IsHost)
         {
             host = new Host(ServerPort);
+            Debug.Log("Host created");
         }
         else
         {
@@ -107,6 +108,22 @@ public class NetWorkManager : MonoBehaviour
     {
         byte[] buffer = new byte[1];
         buffer[0] = CONNECTIONID;
+        
+        if (!IsHost)
+        {
+            client.SendToServer(buffer);
+        }
+        else
+        {
+            host.SendToClient(buffer);
+        }
+        
+        Debug.Log("Sent connection message");
+    }
+    public void SendDisconnectionMessage()
+    {
+        byte[] buffer = new byte[1];
+        buffer[0] = DISCONNECTIONID;
         
         if (!IsHost)
         {
@@ -200,6 +217,15 @@ public class NetWorkManager : MonoBehaviour
 
     private void HandleDisconnection()
     {
+        if (IsHost)
+        {
+            client.DisconnectFromServer();
+            host.DisconnectFromClient();
+            return;
+        }
+        // Seem useless but no because we will have multiple client later
+        client.DisconnectFromServer();
+        host.DisconnectFromClient();
         
     }
 

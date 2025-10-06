@@ -27,13 +27,12 @@ public class Client
 
     ~Client()
     {
-        ShutDown();
         DisconnectFromServer();
+        Terminate();
     }
 
     public void ConnectToServer(string hostIp, int hostPort)
     {
-        
         serverIp = hostIp;
         serverPort = hostPort;
         
@@ -65,63 +64,15 @@ public class Client
         }
     }
     
-    public void ShutDown()
-    {
-        try
-        {
-            if (socket is { Connected: true })
-            {
-                socket.Shutdown(SocketShutdown.Both);
-            }
-        }
-        catch (ArgumentNullException ex)
-        {
-            Debug.Log("Argument null exception : " + ex.Message);
-        }
-        catch (SocketException ex)
-        {
-            Debug.Log("Socket exception : " + ex.Message);
-        }
-        catch (ObjectDisposedException ex)
-        {
-            Debug.Log("Object dispose exception : " + ex.Message);
-        }
-        catch (SecurityException ex)
-        {
-            Debug.Log("Security exception : " + ex.Message);
-        }
-        catch (InvalidOperationException ex)
-        {
-            Debug.Log("Invalid operation exception : " + ex.Message);
-        }
-    }
-    
     public void DisconnectFromServer()
     {
-        try
-        {
-            socket.Close();
-        }
-        catch (ArgumentNullException ex)
-        {
-            Debug.Log("Argument null exception : " + ex.Message);
-        }
-        catch (SocketException ex)
-        {
-            Debug.Log("Socket exception : " + ex.Message);
-        }
-        catch (ObjectDisposedException ex)
-        {
-            Debug.Log("Object dispose exception : " + ex.Message);
-        }
-        catch (SecurityException ex)
-        {
-            Debug.Log("Security exception : " + ex.Message);
-        }
-        catch (InvalidOperationException ex)
-        {
-            Debug.Log("Invalid operation exception : " + ex.Message);
-        }
+        Debug.Log("Disconnect from server");
+        NetWorking.ShutDownSocket(socket, SocketShutdown.Both);
+    }
+
+    public void Terminate()
+    {
+        NetWorking.CloseSocket(socket);
     }
     
     public void SendToServer(byte[] buffer)

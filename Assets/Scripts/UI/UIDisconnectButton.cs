@@ -26,4 +26,10 @@ public class UIDisconnectButton : UIPanel
     {
         disconnectButton.gameObject.SetActive(false);
     }
+
+    public void OnDisconnectButtonClicked()
+    {
+        Debug.Log("Disconnect Button Clicked");
+        NetWorkManager.Instance.SendDisconnectionMessage();
+    }
 }

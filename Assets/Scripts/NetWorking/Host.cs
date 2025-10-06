@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System.Net;
 using System.Net.Sockets;
+using System.Security;
 using System.Text;
 
 public class Host
@@ -30,7 +31,9 @@ public class Host
 
     ~Host()
     {
-        EndConnection();
+        DisconnectFromClient();
+        CloseServer();
+        Terminate();
     }
     
     public void Update()
@@ -47,22 +50,21 @@ public class Host
         catch (SocketException) {}
     }
     
-    public void EndConnection()
+    public void DisconnectFromClient()
     {
-        if (clientSocket is { Connected: true })
-        {
-            clientSocket.Shutdown(SocketShutdown.Both);
-            clientSocket.Close();
-        }
-        
-        socket.Close();
+        Debug.Log("Disconnect from client");
+        NetWorking.CloseSocket(clientSocket);
     }
 
-    public bool IsConnected()
+    public void CloseServer()
     {
-        return socket.Connected;
+        NetWorking.ShutDownSocket(socket, SocketShutdown.Both);
     }
-
+    public void Terminate()
+    {
+        NetWorking.CloseSocket(socket);
+    }
+    
     public void SendToClient(byte[] buffer)
     {
         try
@@ -87,5 +89,9 @@ public class Host
         }
         catch (SocketException) {}
         return 0;
+    }
+    public bool IsConnected()
+    {
+        return socket.Connected;
     }
 }
