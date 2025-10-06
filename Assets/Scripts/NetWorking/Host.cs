@@ -12,6 +12,7 @@ public class Host
     private int port = 11000;
     private Socket socket, clientSocket;
     private List<Socket> spectatorSockets = new List<Socket>();
+    private List<int> spectatorsToSetup =  new List<int>();
     private IPAddress ipAddress;
     private IPEndPoint localEndPoint;
 
@@ -51,13 +52,22 @@ public class Host
             }
             else
             {
+                if (spectatorsToSetup.Count > 0)
+                {
+                    for (int i = 0; i < spectatorsToSetup.Count; i++)
+                    {
+                        SendBoardState(i);
+                        spectatorsToSetup.Remove(i);
+                    }
+                }
+                
                 Socket spectatorSocket = socket.Accept();
                 Debug.Log("Accepted new spectator connection");
                 byte[] connectionMessage = NetWorkManager.Instance.GetConnectionMessage();
                 connectionMessage[1] = 1;
                 spectatorSocket.Send(connectionMessage);
                 spectatorSockets.Add(spectatorSocket);
-                SendBoardState(spectatorSockets.Count - 1);
+                spectatorsToSetup.Add(spectatorSockets.Count - 1);
             }
         }
         catch (SocketException) {}
@@ -145,12 +155,30 @@ public class Host
     {
         ChessGameManager.BoardState boardState = ChessGameManager.Instance.GetBoardState();
         int boardSize = ChessGameManager.Instance.GetBoardSize;
-        int[] scores = new int[2];
-        scores[0] = (int)ChessGameManager.Instance.GetScore(ChessGameManager.EChessTeam.White);
-        scores[1] = (int)ChessGameManager.Instance.GetScore(ChessGameManager.EChessTeam.Black);
+        int totalSquares = boardSize * boardSize;
         int turn = ChessGameManager.Instance.GetTeamTurn;
         
         byte id = NetWorkManager.Instance.GetGameStateID;
         
+        byte[] buffer = new byte[totalSquares * 2 + 4];
+        
+        buffer[0] = id;
+        buffer[1] = (byte)turn;
+        buffer[2] = (byte)ChessGameManager.Instance.GetScore(ChessGameManager.EChessTeam.White);
+        buffer[3] = (byte)ChessGameManager.Instance.GetScore(ChessGameManager.EChessTeam.Black);
+        
+        int offset = 4;
+        for (int i = 0; i < totalSquares; ++i)
+        {
+            buffer[offset++] = (byte)boardState.squares[i].piece;
+            buffer[offset++] = (byte)boardState.squares[i].team;
+        }
+
+        try
+        {
+            spectatorSockets[index].Send(buffer);
+            Debug.Log("Board state");
+        }
+        catch (SocketException) {}
     }
 }

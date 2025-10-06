@@ -165,6 +165,8 @@ public class NetWorkManager : MonoBehaviour
 
         if (size == 0)
             return;
+        
+        Debug.Log(size + "; " + data[0]);
 
         switch (data[0])
         {
@@ -199,6 +201,12 @@ public class NetWorkManager : MonoBehaviour
                 byte[] connectionMessage = GetConnectionMessage();
                 client.SendToServer(connectionMessage);
                 break;
+            case GAMESTATEID:
+                if (!IsSpectator)
+                    break;
+                ProcessGameState(data);
+                Debug.Log("Received game state");
+                break;
             case DISCONNECTIONID:
                 HandleDisconnection();
                 break;
@@ -217,6 +225,28 @@ public class NetWorkManager : MonoBehaviour
     {
         Debug.Log(message);
         lastMessage = message;
+    }
+
+    private void ProcessGameState(byte[] buffer)
+    {
+        ChessGameManager.Instance.SetTeamTurn((int)buffer[1]);
+        ChessGameManager.Instance.SetScore(0, buffer[2]);
+        ChessGameManager.Instance.SetScore((ChessGameManager.EChessTeam)1, buffer[3]);
+        ChessGameManager.BoardState boardState = new ChessGameManager.BoardState();
+        boardState.Reset();
+
+        int boardSize = ChessGameManager.Instance.GetBoardSize;
+        int totalSquares = boardSize * boardSize;
+        int offset = 4;
+        for (int i = 0; i < totalSquares; i++)
+        {
+            ChessGameManager.BoardSquare square = boardState.squares[i];
+            square.piece = (ChessGameManager.EPieceType)buffer[offset++];
+            square.team = (ChessGameManager.EChessTeam)buffer[offset++];
+            boardState.squares[i] = square;
+        }
+        
+        ChessGameManager.Instance.SetBoardState(boardState);
     }
 
     private void HandleDisconnection()
