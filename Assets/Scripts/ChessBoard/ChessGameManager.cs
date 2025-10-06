@@ -132,6 +132,7 @@ public partial class ChessGameManager : MonoBehaviour
 
     BoardState boardState = null;
     public BoardState GetBoardState() { return boardState; }
+    public void SetBoardState(BoardState _boardState) {boardState = _boardState; }
     
     public int GetBoardSize => BOARD_SIZE;
 
