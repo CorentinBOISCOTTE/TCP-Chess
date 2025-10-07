@@ -31,5 +31,12 @@ public class UIDisconnectButton : UIPanel
     {
         Debug.Log("Disconnect Button Clicked");
         NetWorkManager.Instance.SendDisconnectionMessage();
+        ChessGameManager.Instance.DestroyPieces();
+        
+        UIManager.Instance.DisablePanel(State);
+        
+        UIManager.Instance.EnablePanel(UIState.LocalButton);
+        UIManager.Instance.EnablePanel(UIState.JoinButton);
+        UIManager.Instance.EnablePanel(UIState.HostButton);
     }
 }

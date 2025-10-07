@@ -81,5 +81,23 @@ public partial class ChessGameManager
         {
             SetPieceCategoryAt(pieceTypeArray[(uint)pieceType], pos);
         }
+        
+        public void DestroyAllPieces()
+        {
+            foreach (GameObject[] gaoArray in pieceTypeArray)
+            {
+                if (gaoArray == null)
+                    continue;
+
+                for (int i = 0; i < gaoArray.Length; i++)
+                {
+                    if (gaoArray[i] != null)
+                    {
+                        GameObject.Destroy(gaoArray[i]);
+                        gaoArray[i] = null;
+                    }
+                }
+            }
+        }
     }
 }

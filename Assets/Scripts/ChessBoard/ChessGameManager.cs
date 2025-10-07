@@ -37,6 +37,7 @@ public partial class ChessGameManager : MonoBehaviour
 
     [SerializeField]
     private bool isGameStart = false;
+    private bool isGameStop = false;
     
     private ChessAI chessAI = null;
     private Transform boardTransform = null;
@@ -419,8 +420,26 @@ public partial class ChessGameManager : MonoBehaviour
         }
     }
 
+    public void DestroyPieces()
+    {
+        if (teamPiecesArray == null)
+            return;
+
+        for (int i = 0; i < teamPiecesArray.Length; i++)
+        {
+            if (teamPiecesArray[i] != null)
+            {
+                teamPiecesArray[i].DestroyAllPieces();
+            }
+        }
+
+        isGameStop = true;
+    }
+
     void UpdatePieces()
     {
+        if (isGameStop) return;
+        
         teamPiecesArray[0].Hide();
         teamPiecesArray[1].Hide();
 

@@ -52,6 +52,7 @@ public class NetWorkManager : MonoBehaviour
 
     public void StartNetworking(bool isHosting, int port, string serverIPAddress)
     {
+        IsStop = false;
         IsStarted = true;
         
         IsHost = isHosting;

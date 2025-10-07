@@ -22,6 +22,8 @@ public class Host
         ipAddress = NetWorking.GetIPV4FromAddressList();
         
         socket = new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+        socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+        
         localEndPoint = new IPEndPoint(ipAddress, port);
         
         socket.Bind(localEndPoint);
@@ -30,6 +32,7 @@ public class Host
         socket.ReceiveTimeout = 100;
         socket.SendTimeout = 100;
     }
+    
 
     ~Host()
     {
@@ -77,6 +80,7 @@ public class Host
     {
         Debug.Log("Disconnect from client");
         NetWorking.CloseSocket(clientSocket);
+        clientSocket = null;
     }
 
     public void CloseServer()
@@ -86,6 +90,8 @@ public class Host
     public void Terminate()
     {
         NetWorking.CloseSocket(socket);
+        socket.Dispose();
+        socket = null;
     }
     
     public void SendToClients(byte[] buffer)
