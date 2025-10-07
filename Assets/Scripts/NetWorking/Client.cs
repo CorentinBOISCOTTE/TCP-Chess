@@ -52,7 +52,7 @@ public class Client
         }
         catch (ObjectDisposedException ex)
         {
-            Debug.Log("Object dispose exception : " + ex.Message);
+            Debug.Log("Test mes couilles Object dispose exception : " + ex.Message);
         }
         catch (SecurityException ex)
         {

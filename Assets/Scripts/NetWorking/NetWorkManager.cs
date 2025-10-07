@@ -28,6 +28,7 @@ public class NetWorkManager : MonoBehaviour
     private bool IsSpectator = false;
     private bool InvertSenderName = false;
     [SerializeField] private bool IsStarted = false;
+    [SerializeField] private bool IsStop = false;
 
     [SerializeField] private const byte MOVEID = 128;
     [SerializeField] private const byte MESSAGEID = 129;
@@ -72,7 +73,7 @@ public class NetWorkManager : MonoBehaviour
 
     void Update()
     {
-        if (!IsStarted)
+        if (!IsStarted || IsStop)
             return;
         
         if (!IsHost && !client.IsConnected())
@@ -148,7 +149,7 @@ public class NetWorkManager : MonoBehaviour
 
     public void ReceiveData()
     {
-        if (!IsStarted)
+        if (!IsStarted || IsStop)
             return;
         
         byte[] data = new byte[1024];
@@ -251,16 +252,20 @@ public class NetWorkManager : MonoBehaviour
 
     private void HandleDisconnection()
     {
+        byte[] buffer = new byte[1];
+        buffer[0] = DISCONNECTIONID;
         if (IsHost)
         {
+            host.SendToClients(buffer);
+            System.Threading.Thread.Sleep(50);
+            IsStop = true;
             host.DisconnectFromClient();
             return;
         }
-        // Seem useless but no because we will have multiple client later
         client.DisconnectFromServer();
         client.Terminate();
-        host.DisconnectFromClient();
-        
+        IsStop = true;
+
     }
 
     public int[] GetLastProcessedMove()
