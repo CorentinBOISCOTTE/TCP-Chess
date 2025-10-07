@@ -37,6 +37,7 @@ public class UIHostButton : UIPanel
         hostButton.gameObject.SetActive(false);
         UIManager.Instance.DisablePanel(UIState.LocalButton);
         UIManager.Instance.DisablePanel(UIState.JoinButton);
+        UIManager.Instance.EnablePanel(UIState.BackButton);
         
         startServerButton.gameObject.SetActive(true);
         portInputField.gameObject.SetActive(true);
@@ -55,6 +56,7 @@ public class UIHostButton : UIPanel
         ChessGameManager.Instance.LaunchGame(false);
         
         UIManager.Instance.DisablePanel(State);
+        UIManager.Instance.DisablePanel(UIState.BackButton);
         UIManager.Instance.EnablePanel(UIState.ChatButton);
         UIManager.Instance.EnablePanel(UIState.DisconnectButton);
         // Send data to network

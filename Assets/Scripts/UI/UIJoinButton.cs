@@ -42,6 +42,7 @@ public class UIJoinButton : UIPanel
         joinButton.gameObject.SetActive(false);
         UIManager.Instance.DisablePanel(UIState.LocalButton);
         UIManager.Instance.DisablePanel(UIState.HostButton);
+        UIManager.Instance.EnablePanel(UIState.BackButton);
         
         connectButton.gameObject.SetActive(true);
         ipInputField.gameObject.SetActive(true);
@@ -62,6 +63,7 @@ public class UIJoinButton : UIPanel
             return;
         }
         UIManager.Instance.DisablePanel(State);
+        UIManager.Instance.DisablePanel(UIState.BackButton);
         UIManager.Instance.EnablePanel(UIState.ChatButton);
         UIManager.Instance.EnablePanel(UIState.DisconnectButton);
         
