@@ -23,6 +23,8 @@ public class Client
         
         socket = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
         socket.Blocking = false;
+        
+        NetWorkManager.Instance.AddSystemMessage("Connecting to host...");
     }
 
     ~Client()

@@ -52,7 +52,6 @@ public class UIHostButton : UIPanel
         Debug.Log(port);
         
         NetWorkManager.Instance.StartNetworking(true, port, "");
-        ChessGameManager.Instance.LaunchGame(false);
         
         UIManager.Instance.DisablePanel(State);
         UIManager.Instance.EnablePanel(UIState.ChatButton);
