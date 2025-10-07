@@ -258,6 +258,7 @@ public class NetWorkManager : MonoBehaviour
         }
         // Seem useless but no because we will have multiple client later
         client.DisconnectFromServer();
+        client.Terminate();
         host.DisconnectFromClient();
         
     }
