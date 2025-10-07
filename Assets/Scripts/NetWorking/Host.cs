@@ -31,6 +31,7 @@ public class Host
         socket.Blocking = false;
         socket.ReceiveTimeout = 100;
         socket.SendTimeout = 100;
+        NetWorkManager.Instance.AddSystemMessage("Waiting for player...");
     }
     
 
@@ -51,7 +52,9 @@ public class Host
                 Debug.Log("Accepted connection");
                 byte[] connectionMessage = NetWorkManager.Instance.GetConnectionMessage();
                 connectionMessage[1] = 0;
-                clientSocket.Send(connectionMessage);
+                NetWorkManager.Instance.AddBufferToSend(connectionMessage);
+                ChessGameManager.Instance.LaunchGame(false);
+                NetWorkManager.Instance.AddSystemMessage("Player connected!");
             }
             else
             {

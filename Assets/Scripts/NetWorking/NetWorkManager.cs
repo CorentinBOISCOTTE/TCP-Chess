@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Text;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class NetWorkManager : MonoBehaviour
 {
@@ -20,6 +21,9 @@ public class NetWorkManager : MonoBehaviour
     
     private int[] processedMove = {255, 255};
     private string lastMessage = "";
+    private Queue<String> systemMessages = new Queue<String>();
+    private Queue<byte[]> buffers = new Queue<byte[]>();
+    private Queue<byte[]> spectatorBuffers = new Queue<byte[]>();
     private Host host = null;
     private Client client = null;
     [SerializeField] private string ServerIP = "127.0.0.1";
@@ -27,6 +31,7 @@ public class NetWorkManager : MonoBehaviour
     private bool IsHost = false;
     private bool IsSpectator = false;
     private bool InvertSenderName = false;
+    private bool IsWhite = true;
     [SerializeField] private bool IsStarted = false;
     [SerializeField] private bool IsStop = false;
 
@@ -34,15 +39,18 @@ public class NetWorkManager : MonoBehaviour
     [SerializeField] private const byte MESSAGEID = 129;
     [SerializeField] private const byte CONNECTIONID = 130;
     [SerializeField] private const byte GAMESTATEID = 131;
+    [SerializeField] private const byte TURNID = 132;
     [SerializeField] private const byte DISCONNECTIONID = 255;
 
     public bool GetIsHost => IsHost;
     public bool GetIsSpectator => IsSpectator;
     public bool GetInvertSenderName => InvertSenderName;
+    public bool GetIsWhite => IsWhite;
     public byte GetMoveID => MOVEID;
     public byte GetMessageID => MESSAGEID;
     public byte GetConnectionID => CONNECTIONID;
     public byte GetGameStateID => GAMESTATEID;
+    public byte GetTurnID => TURNID;
     public byte GetDisconnectionID => DISCONNECTIONID;
     
     void Start()
@@ -82,10 +90,16 @@ public class NetWorkManager : MonoBehaviour
             client.ConnectToServer(ServerIP, ServerPort);
         }
         
-        if (IsHost && !host.IsConnected())
+        if (IsHost)
         {
             host.Update();
+            if (spectatorBuffers.Count > 0)
+                host.SendToSpectators(spectatorBuffers.Dequeue());
+            else if (buffers.Count > 0)
+                host.SendToClients(buffers.Dequeue());
         }
+        else if (!IsSpectator && buffers.Count > 0)
+            client.SendToServer(buffers.Dequeue());
     }
 
     public void SendChatMessage(string message)
@@ -99,14 +113,7 @@ public class NetWorkManager : MonoBehaviour
         buffer[1] = (byte)(IsHost ? 1 : 0);
         Array.Copy(msg, 0, buffer, 2, msg.Length);
 
-        if (IsHost)
-        {
-            host.SendToClients(buffer);
-        }
-        else if (!IsSpectator)
-        {
-            client.SendToServer(buffer);
-        }
+        buffers.Enqueue(buffer);
     }
     
     public byte[] GetConnectionMessage()
@@ -120,16 +127,9 @@ public class NetWorkManager : MonoBehaviour
         byte[] buffer = new byte[1];
         buffer[0] = DISCONNECTIONID;
         
-        if (!IsHost)
-        {
-            client.SendToServer(buffer);
-        }
-        else
-        {
-            host.SendToClients(buffer);
-        }
+        buffers.Enqueue(buffer);
         
-        Debug.Log("Sent connection message");
+        Debug.Log("Sent disconnection message");
     }
     
     public void SendMove(ChessGameManager.Move move)
@@ -138,14 +138,28 @@ public class NetWorkManager : MonoBehaviour
         buffer[0] = MOVEID;
         buffer[1] = (byte)move.from;
         buffer[2] = (byte)move.to;
+        
+        buffers.Enqueue(buffer);
+    }
+    
+    public void ResetTurn()
+    {
         if (!IsHost)
-        {
-            client.SendToServer(buffer);
-        }
+            return;
+        
+        System.Random rng = new System.Random();
+        IsWhite = rng.Next(0, 2) == 1;
+         
+        if (IsWhite)
+            AddSystemMessage("You now play as white!");
         else
-        {
-            host.SendToClients(buffer);
-        }
+            AddSystemMessage("You now play as black!");
+        
+        byte[] buffer = new byte[2];
+        buffer[0] = TURNID;
+        buffer[1] = (byte)(IsWhite ? 1 : 0);
+        
+        buffers.Enqueue(buffer);
     }
 
     public void ReceiveData()
@@ -183,14 +197,14 @@ public class NetWorkManager : MonoBehaviour
                 ProcessMoveData(moveArray);
                 
                 if (IsHost)
-                    host.SendToSpectators(data);
+                    spectatorBuffers.Enqueue(data);
                 break;
             case MESSAGEID:
                 InvertSenderName = (data[1] == 1);
                 if (IsHost)
                 {
                     data[1] = 0;
-                    host.SendToSpectators(data);
+                    spectatorBuffers.Enqueue(data);
                 }
                 string message = Encoding.ASCII.GetString(data, 2, size - 2);
                 ProcessMessageData(message);
@@ -202,12 +216,22 @@ public class NetWorkManager : MonoBehaviour
                 Debug.Log("Received connection message");
                 byte[] connectionMessage = GetConnectionMessage();
                 client.SendToServer(connectionMessage);
+                AddSystemMessage("Successfully connected to host!");
                 break;
             case GAMESTATEID:
                 if (!IsSpectator)
                     break;
                 ProcessGameState(data);
                 Debug.Log("Received game state");
+                break;
+            case TURNID:
+                if (IsSpectator)
+                    break;
+                IsWhite = (data[1] == 0);
+                if (IsWhite)
+                    AddSystemMessage("You now play as white!");
+                else
+                    AddSystemMessage("You now play as black!");
                 break;
             case DISCONNECTIONID:
                 HandleDisconnection();
@@ -257,7 +281,7 @@ public class NetWorkManager : MonoBehaviour
         buffer[0] = DISCONNECTIONID;
         if (IsHost)
         {
-            host.SendToClients(buffer);
+            buffers.Enqueue(buffer);
             System.Threading.Thread.Sleep(50);
             IsStop = true;
             host.DisconnectFromClient();
@@ -282,5 +306,23 @@ public class NetWorkManager : MonoBehaviour
         string message = lastMessage;
         lastMessage = "";
         return message;
+    }
+
+    public string GetSystemMessage()
+    {
+        if (systemMessages.Count <= 0)
+            return "";
+        
+        return systemMessages.Dequeue();
+    }
+
+    public void AddSystemMessage(string message)
+    {
+        systemMessages.Enqueue(message);
+    }
+
+    public void AddBufferToSend(byte[] buffer)
+    {
+        buffers.Enqueue(buffer);
     }
 }

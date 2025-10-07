@@ -32,6 +32,8 @@ public class UIChat : UIPanel
             Destroy(messageList[0].text.gameObject);
             messageList.RemoveAt(0);
         }
+        
+        DisplaySystemMessage();
 
         string lastMessage = NetWorkManager.Instance.GetLastMessage();
 
@@ -39,18 +41,18 @@ public class UIChat : UIPanel
             return;
         
         if (!NetWorkManager.Instance.GetIsSpectator)
-            DisplayMessage(lastMessage, true);
+            DisplayChatMessage(lastMessage, true);
         else
-            DisplayMessage(lastMessage, NetWorkManager.Instance.GetInvertSenderName);
+            DisplayChatMessage(lastMessage, NetWorkManager.Instance.GetInvertSenderName);
     }
 
     public override void Enable()
     {
-        OpenChatButton.gameObject.SetActive(true);
+        OpenChatButton.gameObject.SetActive(false);
         
-        messageInputField.gameObject.SetActive(false);
-        sendMessageButton.gameObject.SetActive(false);
-        scrollContent.transform.parent.parent.gameObject.SetActive(false);
+        messageInputField.gameObject.SetActive(true);
+        sendMessageButton.gameObject.SetActive(true);
+        scrollContent.transform.parent.parent.gameObject.SetActive(true);
     }
 
     public override void Disable()
@@ -84,7 +86,7 @@ public class UIChat : UIPanel
         NetWorkManager.Instance.SendChatMessage(messageInputField.text);
         // Send data to network
         
-        DisplayMessage(messageInputField.text);
+        DisplayChatMessage(messageInputField.text);
     }
 
     public void OnCloseChatButtonClicked()
@@ -97,14 +99,29 @@ public class UIChat : UIPanel
         scrollContent.transform.parent.parent.gameObject.SetActive(false);
     }
 
-    private void DisplayMessage(string message, bool invertSenderName = false)
+    private void DisplayChatMessage(string message, bool invertSenderName = false)
     {
         bool isHost = NetWorkManager.Instance.GetIsHost;
 
         string messageHeader = (isHost ^ invertSenderName) ? "Host: " : "Client: ";
 
+        DisplayMessage(messageHeader + message);
+    }
+
+    private void DisplaySystemMessage()
+    {
+        string message = NetWorkManager.Instance.GetSystemMessage();
+
+        if (message.IsNullOrEmpty())
+            return;
+        
+        DisplayMessage("System: " + message);
+    }
+
+    private void DisplayMessage(string message)
+    {
         ChatMessage chatMessage = new ChatMessage();
-        chatMessage.message = messageHeader + message;
+        chatMessage.message = message;
         GameObject newTextObject = Instantiate(textObject, scrollContent.transform);
         chatMessage.text = newTextObject.GetComponent<Text>();
         chatMessage.text.text = chatMessage.message;
