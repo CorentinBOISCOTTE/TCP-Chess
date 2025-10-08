@@ -53,6 +53,7 @@ public class UIChat : UIPanel
         messageInputField.gameObject.SetActive(true);
         sendMessageButton.gameObject.SetActive(true);
         scrollContent.transform.parent.parent.gameObject.SetActive(true);
+        CloseChatButton.gameObject.SetActive(true);
     }
 
     public override void Disable()

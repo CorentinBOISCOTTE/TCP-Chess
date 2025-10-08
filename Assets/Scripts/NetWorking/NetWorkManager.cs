@@ -286,6 +286,7 @@ public class NetWorkManager : MonoBehaviour
             System.Threading.Thread.Sleep(50);
             Debug.Log("Client disconnection message send back");
             IsStop = true;
+            IsStarted = false;
             host.Destroy();
             host = null;
             Debug.Log("host destroy");
@@ -298,6 +299,7 @@ public class NetWorkManager : MonoBehaviour
         client.Destroy();
         client = null;
         IsStop = true;
+        IsStarted = false;
         Debug.Log("client destroy");
 
     }
