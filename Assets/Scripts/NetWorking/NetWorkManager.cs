@@ -281,18 +281,18 @@ public class NetWorkManager : MonoBehaviour
         buffer[0] = DISCONNECTIONID;
         if (IsHost)
         {
-            buffers.Enqueue(buffer);
+            host.SendToClients(buffer);
             System.Threading.Thread.Sleep(50);
             IsStop = true;
             host.DisconnectFromClient();
-            
+            host = null;
             return;
         }
-        buffers.Enqueue(buffer);
+        client.SendToServer(buffer);
         System.Threading.Thread.Sleep(50);
         client.DisconnectFromServer();
         client.Terminate();
-        
+        client = null;
         IsStop = true;
 
     }
