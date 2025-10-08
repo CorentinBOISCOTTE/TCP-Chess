@@ -195,6 +195,7 @@ public class NetWorkManager : MonoBehaviour
         else
         {
             size = host.ReceiveFromClient(data);
+            host.ReceiveFromSpectators();
         }
 
         if (size == 0)

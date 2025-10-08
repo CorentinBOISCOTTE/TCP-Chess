@@ -36,7 +36,7 @@ public class Host
 
     public void Destroy()
     {
-        DisconnectFromClient();
+        DisconnectFromClients();
         CloseServer();
         Terminate();
     }
@@ -78,11 +78,17 @@ public class Host
         catch (SocketException) {}
     }
     
-    public void DisconnectFromClient()
+    public void DisconnectFromClients()
     {
         Debug.Log("Disconnect from client");
         NetWorking.CloseSocket(clientSocket);
+        foreach (Socket spectatorSocket in spectatorSockets)
+        {
+            NetWorking.CloseSocket(spectatorSocket);
+        }
         clientSocket = null;
+        spectatorSockets.Clear();
+        spectatorsToSetup.Clear();
     }
 
     public void CloseServer()
@@ -154,6 +160,33 @@ public class Host
         catch (SocketException) {}
         return 0;
     }
+
+    public void ReceiveFromSpectators()
+    {
+        //Dictionary<int, Tuple<int, byte[]>> received = new Dictionary<int, Tuple<int, byte[]>>();
+        
+        for (int i =  0; i < spectatorsToSetup.Count; ++i)
+        {
+            try
+            {
+                Socket spectatorSocket = spectatorSockets[i];
+                byte[] buffer = new byte[1024];
+                int bytesRead = spectatorSocket.Receive(buffer);
+                if (bytesRead < 0)
+                    continue;
+                if (buffer[0] == NetWorkManager.Instance.GetDisconnectionID)
+                    DisconnectSpectator(spectatorSocket);
+            }
+            catch (SocketException) {}
+        }
+    }
+
+    public void DisconnectSpectator(Socket spectatorSocket)
+    {
+        NetWorking.CloseSocket(spectatorSocket);
+        spectatorSockets.Remove(spectatorSocket);
+    }
+    
     public bool IsConnected()
     {
         return socket.Connected;
