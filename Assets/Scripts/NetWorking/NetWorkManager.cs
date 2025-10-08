@@ -281,19 +281,24 @@ public class NetWorkManager : MonoBehaviour
         buffer[0] = DISCONNECTIONID;
         if (IsHost)
         {
+            Debug.Log("Client requested disconnection");
             host.SendToClients(buffer);
             System.Threading.Thread.Sleep(50);
+            Debug.Log("Client disconnection message send back");
             IsStop = true;
-            host.DisconnectFromClient();
+            host.Destroy();
             host = null;
+            Debug.Log("host destroy");
             return;
         }
+        Debug.Log("host requested disconnection");
         client.SendToServer(buffer);
         System.Threading.Thread.Sleep(50);
-        client.DisconnectFromServer();
-        client.Terminate();
+        Debug.Log("host disconnection message send back");
+        client.Destroy();
         client = null;
         IsStop = true;
+        Debug.Log("client destroy");
 
     }
 

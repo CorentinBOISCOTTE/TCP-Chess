@@ -32,6 +32,12 @@ public class Client
         DisconnectFromServer();
         Terminate();
     }
+    
+    public void Destroy()
+    {
+        DisconnectFromServer();
+        Terminate();
+    }
 
     public void ConnectToServer(string hostIp, int hostPort)
     {

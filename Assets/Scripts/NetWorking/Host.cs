@@ -41,6 +41,13 @@ public class Host
         CloseServer();
         Terminate();
     }
+
+    public void Destroy()
+    {
+        DisconnectFromClient();
+        CloseServer();
+        Terminate();
+    }
     
     public void Update()
     {
