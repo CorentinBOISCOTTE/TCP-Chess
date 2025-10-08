@@ -124,6 +124,17 @@ public class NetWorkManager : MonoBehaviour
     }
     public void SendDisconnectionMessage()
     {
+        if (IsHost)
+        {
+            if (host == null && !host.IsConnected()) 
+                return;
+        }
+        else
+        {
+            if (client == null && !client.IsConnected()) 
+                return;
+        }
+        
         byte[] buffer = new byte[4];
         buffer[0] = DISCONNECTIONID;
         buffer[1] = (byte)(DateTime.Now.Hour);
@@ -285,8 +296,11 @@ public class NetWorkManager : MonoBehaviour
 
     private void HandleDisconnection()
     {
-        byte[] buffer = new byte[1];
+        byte[] buffer = new byte[4];
         buffer[0] = DISCONNECTIONID;
+        buffer[1] = (byte)(DateTime.Now.Hour);
+        buffer[2] = (byte)(DateTime.Now.Minute);
+        buffer[3] = (byte)(DateTime.Now.Second);
         if (IsHost)
         {
             Debug.Log("Client requested disconnection");

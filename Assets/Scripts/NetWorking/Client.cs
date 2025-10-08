@@ -23,6 +23,8 @@ public class Client
         
         socket = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
         socket.Blocking = false;
+        socket.ReceiveTimeout = 100;
+        socket.SendTimeout = 100;
         
         NetWorkManager.Instance.AddSystemMessage("Connecting to host...");
     }
