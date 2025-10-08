@@ -287,6 +287,8 @@ public class NetWorkManager : MonoBehaviour
             host.DisconnectFromClient();
             return;
         }
+        buffers.Enqueue(buffer);
+        System.Threading.Thread.Sleep(50);
         client.DisconnectFromServer();
         client.Terminate();
         IsStop = true;
