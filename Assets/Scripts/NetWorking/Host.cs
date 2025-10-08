@@ -61,9 +61,9 @@ public class Host
                 {
                     for (int i = 0; i < spectatorsToSetup.Count; i++)
                     {
-                        SendBoardState(i);
-                        spectatorsToSetup.Remove(i);
+                        SendBoardState(spectatorsToSetup[i]);
                     }
+                    spectatorsToSetup.Clear();
                 }
                 
                 Socket spectatorSocket = socket.Accept();
@@ -73,6 +73,7 @@ public class Host
                 spectatorSocket.Send(connectionMessage);
                 spectatorSockets.Add(spectatorSocket);
                 spectatorsToSetup.Add(spectatorSockets.Count - 1);
+                Debug.Log("Spectators: " +  spectatorSockets.Count);
             }
         }
         catch (SocketException) {}
@@ -165,7 +166,7 @@ public class Host
     {
         //Dictionary<int, Tuple<int, byte[]>> received = new Dictionary<int, Tuple<int, byte[]>>();
         
-        for (int i =  0; i < spectatorsToSetup.Count; ++i)
+        for (int i =  0; i < spectatorSockets.Count; ++i)
         {
             try
             {
@@ -185,6 +186,7 @@ public class Host
     {
         NetWorking.CloseSocket(spectatorSocket);
         spectatorSockets.Remove(spectatorSocket);
+        Debug.Log("Spectators: " +  spectatorSockets.Count);
     }
     
     public bool IsConnected()

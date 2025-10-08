@@ -98,7 +98,7 @@ public class NetWorkManager : MonoBehaviour
             else if (buffers.Count > 0)
                 host.SendToClients(buffers.Dequeue());
         }
-        else if (!IsSpectator && buffers.Count > 0)
+        else if (buffers.Count > 0)
             client.SendToServer(buffers.Dequeue());
     }
 
