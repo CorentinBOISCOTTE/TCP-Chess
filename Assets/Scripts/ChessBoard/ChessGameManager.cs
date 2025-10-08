@@ -275,6 +275,7 @@ public partial class ChessGameManager : MonoBehaviour
     public void LaunchGame(bool isAi)
     {
         isGameStart = true;
+        isGameStop = false;
         isAIEnabled = isAi;
         
         pieceLayerMask = 1 << LayerMask.NameToLayer("Piece");

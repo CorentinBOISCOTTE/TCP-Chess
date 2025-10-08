@@ -126,12 +126,16 @@ public class NetWorkManager : MonoBehaviour
     {
         if (IsHost)
         {
-            if (host == null && !host.IsConnected()) 
+            if (host == null)
+                return;
+            if (!host.IsConnected())
                 return;
         }
         else
         {
-            if (client == null && !client.IsConnected()) 
+            if (client == null)
+                return;
+            if (!client.IsConnected())
                 return;
         }
         
