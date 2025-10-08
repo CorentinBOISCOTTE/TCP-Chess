@@ -124,8 +124,11 @@ public class NetWorkManager : MonoBehaviour
     }
     public void SendDisconnectionMessage()
     {
-        byte[] buffer = new byte[1];
+        byte[] buffer = new byte[4];
         buffer[0] = DISCONNECTIONID;
+        buffer[1] = (byte)(DateTime.Now.Hour);
+        buffer[2] = (byte)(DateTime.Now.Minute);
+        buffer[3] = (byte)(DateTime.Now.Second);
         
         buffers.Enqueue(buffer);
         
@@ -187,14 +190,18 @@ public class NetWorkManager : MonoBehaviour
         switch (data[0])
         {
             case MOVEID:
+                Debug.Log("Checking move validity...");
                 if (size < 3)
                     return;
+                
+                Debug.Log("Move: " + data[1] + ", " + data[2]);
 
                 int[] moveArray = new int[2];
                 moveArray[0] = data[1];
                 moveArray[1] = data[2];
                 
                 ProcessMoveData(moveArray);
+                Debug.Log("Move processed");
                 
                 if (IsHost)
                     spectatorBuffers.Enqueue(data);
@@ -234,6 +241,7 @@ public class NetWorkManager : MonoBehaviour
                     AddSystemMessage("You now play as black!");
                 break;
             case DISCONNECTIONID:
+                Debug.Log("Disconnection time: " + data[1] + ":" +  data[2] + ":" + data[3]);
                 HandleDisconnection();
                 break;
             default:

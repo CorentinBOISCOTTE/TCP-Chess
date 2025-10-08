@@ -26,12 +26,6 @@ public class Client
         
         NetWorkManager.Instance.AddSystemMessage("Connecting to host...");
     }
-
-    ~Client()
-    {
-        DisconnectFromServer();
-        Terminate();
-    }
     
     public void Destroy()
     {

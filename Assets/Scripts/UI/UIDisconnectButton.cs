@@ -1,5 +1,6 @@
 using Global;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class UIDisconnectButton : UIPanel
@@ -38,5 +39,7 @@ public class UIDisconnectButton : UIPanel
         UIManager.Instance.EnablePanel(UIState.LocalButton);
         UIManager.Instance.EnablePanel(UIState.JoinButton);
         UIManager.Instance.EnablePanel(UIState.HostButton);
+        
+        //SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

@@ -33,14 +33,6 @@ public class Host
         socket.SendTimeout = 100;
         NetWorkManager.Instance.AddSystemMessage("Waiting for player...");
     }
-    
-
-    ~Host()
-    {
-        DisconnectFromClient();
-        CloseServer();
-        Terminate();
-    }
 
     public void Destroy()
     {
