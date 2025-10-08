@@ -285,12 +285,14 @@ public class NetWorkManager : MonoBehaviour
             System.Threading.Thread.Sleep(50);
             IsStop = true;
             host.DisconnectFromClient();
+            
             return;
         }
         buffers.Enqueue(buffer);
         System.Threading.Thread.Sleep(50);
         client.DisconnectFromServer();
         client.Terminate();
+        
         IsStop = true;
 
     }

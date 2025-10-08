@@ -75,6 +75,8 @@ public class Client
     public void Terminate()
     {
         NetWorking.CloseSocket(socket);
+        socket.Dispose();
+        socket = null;
     }
     
     public void SendToServer(byte[] buffer)
