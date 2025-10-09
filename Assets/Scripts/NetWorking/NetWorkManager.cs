@@ -327,8 +327,8 @@ public class NetWorkManager : MonoBehaviour
         {
             infoText.SetText("host disconnected");
         }
-        
-         
+
+        UIManager.Instance.EnablePanel(UIState.InfoText);
     }
 
     public int[] GetLastProcessedMove()
