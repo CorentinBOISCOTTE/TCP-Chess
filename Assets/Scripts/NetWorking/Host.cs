@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using System.Net;
 using System.Net.Sockets;
@@ -9,22 +10,22 @@ using System.Text;
 
 public class Host
 {
-    private int port = 11000;
+    private readonly int port;
     private Socket socket, clientSocket;
-    private List<Socket> spectatorSockets = new List<Socket>();
-    private List<int> spectatorsToSetup =  new List<int>();
-    private IPAddress ipAddress;
-    private IPEndPoint localEndPoint;
+    private readonly List<Socket> spectatorSockets = new List<Socket>();
+    private readonly List<int> spectatorsToSetup =  new List<int>();
+    private readonly IPAddress ipAddress;
+    private readonly IPEndPoint localEndPoint;
 
-    public Host(int Port)
+    public Host(int port)
     {
-        port = Port;
+        this.port = port;
         ipAddress = NetWorking.GetIPV4FromAddressList();
         
         socket = new Socket(ipAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
         
-        localEndPoint = new IPEndPoint(ipAddress, port);
+        localEndPoint = new IPEndPoint(ipAddress, this.port);
         
         socket.Bind(localEndPoint);
         socket.Listen(10);
@@ -81,7 +82,7 @@ public class Host
     
     public void DisconnectFromClients()
     {
-        Debug.Log("Disconnect from client");
+        Debug.Log("Disconnect from clients");
         NetWorking.CloseSocket(clientSocket);
         foreach (Socket spectatorSocket in spectatorSockets)
         {
@@ -107,56 +108,53 @@ public class Host
     {
         try
         {
-            if (clientSocket != null && clientSocket.Connected)
+            if (clientSocket != null)
             {
-                clientSocket.Send(buffer);
-            }
-
-            if (spectatorSockets.Count <= 0)
-                return;
-
-            foreach (Socket spectatorSocket in spectatorSockets)
-            {
-                if (spectatorSocket == null)
-                    continue;
-
-                if (!spectatorSocket.Connected)
-                    continue;
-                spectatorSocket.Send(buffer);
+                if (clientSocket.Connected)
+                    clientSocket.Send(buffer);
             }
         }
         catch (SocketException) {}
+        
+        if (spectatorSockets.Count <= 0)
+            return;
+
+        foreach (Socket spectatorSocket in spectatorSockets.Where(spectatorSocket => spectatorSocket != null).Where(spectatorSocket => spectatorSocket.Connected))
+        {
+            try
+            {
+                spectatorSocket.Send(buffer);
+            }
+            catch (SocketException) {}
+        }
     }
 
     public void SendToSpectators(byte[] buffer)
     {
-        try
+        if (spectatorSockets.Count <= 0)
+            return;
+
+        foreach (Socket spectatorSocket in spectatorSockets.Where(spectatorSocket => spectatorSocket != null).Where(spectatorSocket => spectatorSocket.Connected))
         {
-            if (spectatorSockets.Count <= 0)
-                return;
-
-            foreach (Socket spectatorSocket in spectatorSockets)
+            try
             {
-                if (spectatorSocket == null)
-                    continue;
-
-                if (!spectatorSocket.Connected)
-                    continue;
                 spectatorSocket.Send(buffer);
             }
+            catch (SocketException) {}
         }
-        catch (SocketException) {}
     }
 
     public int ReceiveFromClient(byte[] buffer)
     {
+        if (clientSocket == null)
+            return 0;
+        if (!clientSocket.Connected)
+            return 0;
+        
         try
         {
-            if (clientSocket != null && clientSocket.Connected)
-            {
-                int bytesRead = clientSocket.Receive(buffer);
-                return bytesRead;
-            }
+            int bytesRead = clientSocket.Receive(buffer);
+            return bytesRead;
         }
         catch (SocketException) {}
         return 0;
@@ -164,21 +162,20 @@ public class Host
 
     public void ReceiveFromSpectators()
     {
-        //Dictionary<int, Tuple<int, byte[]>> received = new Dictionary<int, Tuple<int, byte[]>>();
-        
         for (int i =  0; i < spectatorSockets.Count; ++i)
         {
+            Socket spectatorSocket = spectatorSockets[i];
+            byte[] buffer = new byte[1024];
+            int bytesRead = 0;
             try
             {
-                Socket spectatorSocket = spectatorSockets[i];
-                byte[] buffer = new byte[1024];
-                int bytesRead = spectatorSocket.Receive(buffer);
-                if (bytesRead < 0)
-                    continue;
-                if (buffer[0] == NetWorkManager.Instance.GetDisconnectionID)
-                    DisconnectSpectator(spectatorSocket);
+                bytesRead = spectatorSocket.Receive(buffer);
             }
             catch (SocketException) {}
+            if (bytesRead <= 0)
+                continue;
+            if (buffer[0] == NetWorkManager.Instance.GetDisconnectionID)
+                DisconnectSpectator(spectatorSocket);
         }
     }
 
@@ -220,7 +217,6 @@ public class Host
         try
         {
             spectatorSockets[index].Send(buffer);
-            Debug.Log("Board state");
         }
         catch (SocketException) {}
     }

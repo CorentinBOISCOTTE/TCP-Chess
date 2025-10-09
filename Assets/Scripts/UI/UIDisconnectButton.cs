@@ -13,12 +13,6 @@ public class UIDisconnectButton : UIPanel
         State = UIState.DisconnectButton;
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
     public override void Enable()
     {
         disconnectButton.gameObject.SetActive(true);
@@ -39,7 +33,5 @@ public class UIDisconnectButton : UIPanel
         UIManager.Instance.EnablePanel(UIState.LocalButton);
         UIManager.Instance.EnablePanel(UIState.JoinButton);
         UIManager.Instance.EnablePanel(UIState.HostButton);
-        
-        //SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

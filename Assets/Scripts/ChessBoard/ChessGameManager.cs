@@ -299,10 +299,6 @@ public partial class ChessGameManager : MonoBehaviour
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
     }
-    void Start()
-    {
-        
-    }
 
     void Update()
     {
@@ -316,16 +312,7 @@ public partial class ChessGameManager : MonoBehaviour
             if (NetWorkManager.Instance.GetIsWhite && !NetWorkManager.Instance.GetIsSpectator)
                 UpdatePlayerTurn();
             else
-            {
-                int[] moveData = NetWorkManager.Instance.GetLastProcessedMove();
-                Move move = new Move();
-                move.from = moveData[0];
-                move.to = moveData[1];
-                
-                PlayTurn(move);
-
-                UpdatePieces();
-            }
+                UpdateNetworkTurn();
         }
         // AI plays black
         else if (isAIEnabled)
@@ -335,16 +322,7 @@ public partial class ChessGameManager : MonoBehaviour
             if (!NetWorkManager.Instance.GetIsWhite && !NetWorkManager.Instance.GetIsSpectator)
                 UpdatePlayerTurn();
             else
-            {
-                int[] moveData = NetWorkManager.Instance.GetLastProcessedMove();
-                Move move = new Move();
-                move.from = moveData[0];
-                move.to = moveData[1];
-                
-                PlayTurn(move);
-
-                UpdatePieces();
-            }
+                UpdateNetworkTurn();
         }
     }
     #endregion
@@ -460,6 +438,20 @@ public partial class ChessGameManager : MonoBehaviour
     void UpdateAITurn()
     {
         Move move = chessAI.ComputeMove();
+        PlayTurn(move);
+
+        UpdatePieces();
+    }
+
+    void UpdateNetworkTurn()
+    {
+        int[] moveData = NetWorkManager.Instance.GetLastProcessedMove();
+        Move move = new Move
+        {
+            from = moveData[0],
+            to = moveData[1]
+        };
+
         PlayTurn(move);
 
         UpdatePieces();
