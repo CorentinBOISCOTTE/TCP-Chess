@@ -10,7 +10,7 @@ using System.Text;
 
 public class Client
 {
-    private readonly IPAddress ip; // IP address
+    private IPAddress ip; // IP address
     private Socket socket; // Link to other clients / servers
     
     private string serverIp;
@@ -83,11 +83,8 @@ public class Client
     
     public void SendToServer(byte[] buffer)
     {
-        if (socket == null)
+        if (socket == null || !socket.Connected)
             return;
-        if (!socket.Connected)
-            return;
-        
         try
         {
             socket.Send(buffer);

@@ -54,6 +54,11 @@ public class NetWorkManager : MonoBehaviour
     public byte GetTurnID => TURNID;
     public byte GetDisconnectionID => DISCONNECTIONID;
     
+    void Start()
+    {
+        
+    }
+
     public void StartNetworking(bool isHosting, int port, string serverIPAddress)
     {
         IsStop = false;
@@ -135,8 +140,11 @@ public class NetWorkManager : MonoBehaviour
                 return;
         }
         
-        byte[] buffer = new byte[1];
+        byte[] buffer = new byte[4];
         buffer[0] = DISCONNECTIONID;
+        buffer[1] = (byte)(DateTime.Now.Hour);
+        buffer[2] = (byte)(DateTime.Now.Minute);
+        buffer[3] = (byte)(DateTime.Now.Second);
         
         buffers.Enqueue(buffer);
         
@@ -250,6 +258,7 @@ public class NetWorkManager : MonoBehaviour
                     AddSystemMessage("You now play as black!");
                 break;
             case DISCONNECTIONID:
+                Debug.Log("Disconnection time: " + data[1] + ":" +  data[2] + ":" + data[3]);
                 HandleDisconnection();
                 break;
             default:
@@ -293,8 +302,11 @@ public class NetWorkManager : MonoBehaviour
 
     private void HandleDisconnection()
     {
-        byte[] buffer = new byte[1];
+        byte[] buffer = new byte[4];
         buffer[0] = DISCONNECTIONID;
+        buffer[1] = (byte)(DateTime.Now.Hour);
+        buffer[2] = (byte)(DateTime.Now.Minute);
+        buffer[3] = (byte)(DateTime.Now.Second);
         
         UIInfoText infoText = FindObjectOfType<UIInfoText>();
         if (IsHost)
