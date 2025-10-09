@@ -11,6 +11,7 @@ public class UIInfoText : UIPanel
     void Start()
     {
         State = UIState.InfoText;
+        UIManager.Instance.DisablePanel(State);
     }
 
 

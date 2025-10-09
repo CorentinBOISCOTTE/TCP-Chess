@@ -10,6 +10,7 @@ public class UIBackButton : UIPanel
     public void Start()
     {
         State = UIState.BackButton;
+        UIManager.Instance.DisablePanel(State);
     }
 
     public override void Enable()
