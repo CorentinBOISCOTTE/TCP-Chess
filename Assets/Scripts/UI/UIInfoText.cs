@@ -17,11 +17,13 @@ public class UIInfoText : UIPanel
     public override void Enable()
     {
         text.gameObject.SetActive(true);
+        button.gameObject.SetActive(true);
     }
 
     public override void Disable()
     {
         text.gameObject.SetActive(false);
+        button.gameObject.SetActive(false);
     }
     public void SetText(string text)
     {
