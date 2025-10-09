@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Net;
 using System.Text;
+using Global;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -294,6 +295,8 @@ public class NetWorkManager : MonoBehaviour
     {
         byte[] buffer = new byte[1];
         buffer[0] = DISCONNECTIONID;
+        
+        UIInfoText infoText = FindObjectOfType<UIInfoText>();
         if (IsHost)
         {
             Debug.Log("Client requested disconnection");
@@ -305,6 +308,10 @@ public class NetWorkManager : MonoBehaviour
             host.Destroy();
             host = null;
             Debug.Log("host destroy");
+            if (infoText != null)
+            {
+                infoText.SetText("client disconnected");
+            }
             return;
         }
         Debug.Log("host requested disconnection");
@@ -316,6 +323,12 @@ public class NetWorkManager : MonoBehaviour
         IsStop = true;
         IsStarted = false;
         Debug.Log("client destroy");
+        if (infoText != null)
+        {
+            infoText.SetText("host disconnected");
+        }
+        
+        UIManager.Instance.EnablePanel(UIState.InfoText);
     }
 
     public int[] GetLastProcessedMove()
