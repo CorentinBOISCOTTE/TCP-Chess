@@ -237,6 +237,11 @@ public class NetWorkManager : MonoBehaviour
                 Debug.Log("Received game state");
                 break;
             case TURNID:
+                if (!IsHost)
+                {
+                    UIManager.Instance.DisablePanel(UIState.InfoText);
+                    ChessGameManager.Instance.Restart();
+                }
                 if (IsSpectator)
                     break;
                 IsWhite = (data[1] == 0);

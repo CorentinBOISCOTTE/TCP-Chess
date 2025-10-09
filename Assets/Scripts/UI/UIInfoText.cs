@@ -18,7 +18,8 @@ public class UIInfoText : UIPanel
     public override void Enable()
     {
         text.gameObject.SetActive(true);
-        button.gameObject.SetActive(true);
+        if (NetWorkManager.Instance.GetIsHost)
+            button.gameObject.SetActive(true);
     }
 
     public override void Disable()
