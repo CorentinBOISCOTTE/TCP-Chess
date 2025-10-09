@@ -197,17 +197,25 @@ public partial class ChessGameManager : MonoBehaviour
                 if (infoText != null)
                 {
                     UIManager.Instance.EnablePanel(UIState.InfoText);
-                    if (teamTurn == EChessTeam.White && NetWorkManager.Instance.GetIsWhite)
+                    bool isWhite = NetWorkManager.Instance.GetIsWhite;
+                    bool isSpectator = NetWorkManager.Instance.GetIsSpectator;
+                    if (teamTurn == EChessTeam.White)
                     {
-                        infoText.SetText("You win");
+                        if (isSpectator)
+                            infoText.SetText("White wins");
+                        else if (isWhite)
+                            infoText.SetText("You win");
+                        else
+                            infoText.SetText("You lose");
                     }
-                    else if (teamTurn == EChessTeam.Black && !NetWorkManager.Instance.GetIsWhite)
+                    else if (teamTurn == EChessTeam.Black)
                     {
-                        infoText.SetText("You win");
-                    }
-                    else
-                    {
-                        infoText.SetText("You loose");
+                        if (isSpectator)
+                            infoText.SetText("Black wins");
+                        else if (!isWhite)
+                            infoText.SetText("You win");
+                        else
+                            infoText.SetText("You lose");
                     }
                     
                 }
