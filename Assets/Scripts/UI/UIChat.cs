@@ -62,6 +62,7 @@ public class UIChat : UIPanel
         messageInputField.gameObject.SetActive(false);
         sendMessageButton.gameObject.SetActive(false);
         scrollContent.transform.parent.parent.gameObject.SetActive(false);
+        CloseChatButton.gameObject.SetActive(false);
     }
     
     public void OnOpenChatButtonClicked()
