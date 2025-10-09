@@ -73,7 +73,6 @@ public class NetWorkManager : MonoBehaviour
             client = new Client();
             client.ConnectToServer(ServerIP, ServerPort);
         }
-        
     }
 
     void Update()
@@ -329,7 +328,7 @@ public class NetWorkManager : MonoBehaviour
             infoText.SetText("host disconnected");
         }
         
-        UIManager.Instance.EnablePanel(UIState.InfoText);
+         
     }
 
     public int[] GetLastProcessedMove()
