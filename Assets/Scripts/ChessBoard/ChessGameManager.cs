@@ -238,6 +238,8 @@ public partial class ChessGameManager : MonoBehaviour
         // remove extra piece instances if pawn promotions occured
         teamPiecesArray[0].ClearPromotedPieces();
         teamPiecesArray[1].ClearPromotedPieces();
+        
+        UpdatePieces();
     }
 
     // used to instantiate newly promoted queen

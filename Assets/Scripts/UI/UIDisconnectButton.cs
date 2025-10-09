@@ -30,6 +30,7 @@ public class UIDisconnectButton : UIPanel
         
         UIManager.Instance.DisablePanel(State);
         UIManager.Instance.DisablePanel(UIState.InfoText);
+        UIManager.Instance.DisablePanel(UIState.ChatButton);
         
         UIManager.Instance.EnablePanel(UIState.LocalButton);
         UIManager.Instance.EnablePanel(UIState.JoinButton);
