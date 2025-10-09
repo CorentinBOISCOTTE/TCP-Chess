@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
 using Global;
-using UnityEditor.Experimental.GraphView;
 
 /*
  * This singleton manages the whole chess game
