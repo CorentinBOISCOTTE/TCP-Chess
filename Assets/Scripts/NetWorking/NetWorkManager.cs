@@ -33,6 +33,7 @@ public class NetWorkManager : MonoBehaviour
     private bool IsSpectator = false;
     private bool InvertSenderName = false;
     private bool IsWhite = true;
+    private bool IsDeconnectionOrigin = false;
     [SerializeField] private bool IsStarted = false;
     [SerializeField] private bool IsStop = false;
 
@@ -56,6 +57,7 @@ public class NetWorkManager : MonoBehaviour
     
     public void StartNetworking(bool isHosting, int port, string serverIPAddress)
     {
+        IsDeconnectionOrigin = false;
         IsStop = false;
         IsStarted = true;
         
@@ -136,6 +138,8 @@ public class NetWorkManager : MonoBehaviour
         buffers.Enqueue(buffer);
         
         Debug.Log("Sent disconnection message");
+
+        IsDeconnectionOrigin = true;
     }
     
     public void SendMove(ChessGameManager.Move move)
@@ -312,6 +316,8 @@ public class NetWorkManager : MonoBehaviour
             {
                 infoText.SetText("client disconnected");
             }
+            if (!IsDeconnectionOrigin)
+                UIManager.Instance.EnablePanel(UIState.InfoText);
             return;
         }
         Debug.Log("host requested disconnection");
@@ -328,7 +334,8 @@ public class NetWorkManager : MonoBehaviour
             infoText.SetText("host disconnected");
         }
 
-        UIManager.Instance.EnablePanel(UIState.InfoText);
+        if (!IsDeconnectionOrigin)
+            UIManager.Instance.EnablePanel(UIState.InfoText);
     }
 
     public int[] GetLastProcessedMove()
