@@ -8,6 +8,8 @@ public class UIInfoText : UIPanel
 {
     [SerializeField] TextMeshProUGUI text;
     [SerializeField] Button button;
+    
+    private bool IsButtonEnabled = true;
     void Start()
     {
         State = UIState.InfoText;
@@ -18,7 +20,7 @@ public class UIInfoText : UIPanel
     public override void Enable()
     {
         text.gameObject.SetActive(true);
-        if (NetWorkManager.Instance.GetIsHost)
+        if (NetWorkManager.Instance.GetIsHost && IsButtonEnabled)
             button.gameObject.SetActive(true);
     }
 
@@ -30,6 +32,11 @@ public class UIInfoText : UIPanel
     public void SetText(string inputText)
     {
         text.text = inputText;
+    }
+
+    public void EnableButton(bool enable)
+    {
+        IsButtonEnabled = enable;
     }
 
     public void OnRestartButtonClick()
