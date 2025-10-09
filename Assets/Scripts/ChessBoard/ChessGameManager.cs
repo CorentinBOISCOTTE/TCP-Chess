@@ -1,5 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
+using Global;
+using UnityEditor.Experimental.GraphView;
 
 /*
  * This singleton manages the whole chess game
@@ -191,15 +193,34 @@ public partial class ChessGameManager : MonoBehaviour
             EChessTeam otherTeam = (teamTurn == EChessTeam.White) ? EChessTeam.Black : EChessTeam.White;
             if (boardState.DoesTeamLose(otherTeam))
             {
+                UIInfoText infoText = FindObjectOfType<UIInfoText>();
+                if (infoText != null)
+                {
+                    UIManager.Instance.EnablePanel(UIState.InfoText);
+                    if (teamTurn == EChessTeam.White && NetWorkManager.Instance.GetIsWhite)
+                    {
+                        infoText.SetText("You win");
+                    }
+                    else if (teamTurn == EChessTeam.Black && !NetWorkManager.Instance.GetIsWhite)
+                    {
+                        infoText.SetText("You win");
+                    }
+                    else
+                    {
+                        infoText.SetText("You loose");
+                    }
+                    
+                }
+                
                 // increase score and reset board
                 scores[(int)teamTurn]++;
                 if (OnScoreUpdated != null)
                     OnScoreUpdated(scores[0], scores[1]);
 
-                PrepareGame(false);
-                // remove extra piece instances if pawn promotions occured
-                teamPiecesArray[0].ClearPromotedPieces();
-                teamPiecesArray[1].ClearPromotedPieces();
+                //PrepareGame(false);
+                //// remove extra piece instances if pawn promotions occured
+                //teamPiecesArray[0].ClearPromotedPieces();
+                //teamPiecesArray[1].ClearPromotedPieces();
             }
             else
             {
@@ -209,6 +230,14 @@ public partial class ChessGameManager : MonoBehaviour
             if (OnPlayerTurn != null)
                 OnPlayerTurn(teamTurn == EChessTeam.White);
         }
+    }
+
+    public void Restart()
+    {
+        PrepareGame(false);
+        // remove extra piece instances if pawn promotions occured
+        teamPiecesArray[0].ClearPromotedPieces();
+        teamPiecesArray[1].ClearPromotedPieces();
     }
 
     // used to instantiate newly promoted queen

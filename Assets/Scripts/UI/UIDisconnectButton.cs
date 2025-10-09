@@ -35,6 +35,7 @@ public class UIDisconnectButton : UIPanel
         ChessGameManager.Instance.DestroyPieces();
         
         UIManager.Instance.DisablePanel(State);
+        UIManager.Instance.DisablePanel(UIState.InfoText);
         
         UIManager.Instance.EnablePanel(UIState.LocalButton);
         UIManager.Instance.EnablePanel(UIState.JoinButton);

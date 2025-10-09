@@ -1,0 +1,36 @@
+using System;
+using Global;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class UIInfoText : UIPanel
+{
+    [SerializeField] TextMeshProUGUI text;
+    [SerializeField] Button button;
+    void Start()
+    {
+        State = UIState.InfoText;
+    }
+
+
+    public override void Enable()
+    {
+        text.gameObject.SetActive(true);
+    }
+
+    public override void Disable()
+    {
+        text.gameObject.SetActive(false);
+    }
+    public void SetText(string text)
+    {
+        text = text.ToUpper();
+    }
+
+    public void OnRestartButtonClick()
+    {
+        UIManager.Instance.DisablePanel(State);
+        ChessGameManager.Instance.Restart();
+    }
+}

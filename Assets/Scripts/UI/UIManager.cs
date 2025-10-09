@@ -15,6 +15,7 @@ namespace Global
         ChatButton,
         DisconnectButton,
         BackButton,
+        InfoText
     }
 }
 
