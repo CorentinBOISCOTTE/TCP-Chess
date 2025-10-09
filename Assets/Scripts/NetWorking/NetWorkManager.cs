@@ -58,6 +58,9 @@ public class NetWorkManager : MonoBehaviour
 
     public void StartNetworking(bool isHosting, int port, string serverIPAddress)
     {
+        UIInfoText infoText = FindObjectOfType<UIInfoText>();
+        infoText?.EnableButton(true);
+        
         IsDeconnectionOrigin = false;
         IsStop = false;
         IsStarted = true;
