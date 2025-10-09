@@ -25,9 +25,9 @@ public class UIInfoText : UIPanel
         text.gameObject.SetActive(false);
         button.gameObject.SetActive(false);
     }
-    public void SetText(string text)
+    public void SetText(string inputText)
     {
-        text = text.ToUpper();
+        text.text = inputText;
     }
 
     public void OnRestartButtonClick()
